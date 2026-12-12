@@ -76,6 +76,7 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
         setIsOpen(rest.isOpen);
         setAcceptingOrders(rest.acceptingOrders);
       }
+      setError(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         router.push(isKitchenMode ? '/kitchen/login' : '/admin/login');
