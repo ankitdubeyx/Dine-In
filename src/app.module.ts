@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
+import { BillsModule } from './bills/bills.module';
 import { type EnvConfig, validateEnv } from './config/env.schema';
 import { HealthModule } from './health/health.module';
 import { MenuModule } from './menu/menu.module';
@@ -67,6 +68,7 @@ import { TablesModule } from './tables/tables.module';
     MenuModule,
     SessionsModule,
     OrdersModule,
+    BillsModule,
   ],
 })
 export class AppModule {}

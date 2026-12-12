@@ -1,0 +1,145 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  BillStatus,
+  OrderStatus,
+  PaymentMethod,
+  TableSession,
+  TableSessionStatus,
+} from '@prisma/client';
+import type { AuditService } from '../audit/audit.service';
+import type { PrismaService } from '../prisma/prisma.service';
+import { RealtimeService } from '../realtime/realtime.service';
+import { BillPdfService } from './bill-pdf.service';
+import { BillsService } from './bills.service';
+
+describe('BillsService', () => {
+  let service: BillsService;
+  let realtime: RealtimeService;
+  let prismaMock: {
+    restaurant: { findUniqueOrThrow: jest.Mock };
+    order: { findMany: jest.Mock; update: jest.Mock };
+    orderItem: { findFirst: jest.Mock; update: jest.Mock };
+    table: { findUnique: jest.Mock };
+    tableSession: { update: jest.Mock };
+    bill: {
+      findUnique: jest.Mock;
+      findFirst: jest.Mock;
+      create: jest.Mock;
+      update: jest.Mock;
+    };
+    payment: { create: jest.Mock };
+    coupon: { update: jest.Mock };
+    invoiceCounter: { upsert: jest.Mock };
+    $queryRaw: jest.Mock;
+    $transaction: jest.Mock;
+  };
+
+  const session: TableSession = {
+    id: 'sess-1',
+    restaurantId: 'rest-1',
+    tableId: 'table-1',
+    status: TableSessionStatus.active,
+    sessionToken: 'tok-1',
+    openedAt: new Date(),
+    closedAt: null,
+    customerPhone: null,
+    whatsappConsent: false,
+    whatsappConsentAt: null,
+    notes: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  beforeEach(() => {
+    realtime = new RealtimeService();
+    const configService = {
+      get: jest.fn((key: string) => {
+        if (key === 'JWT_ACCESS_SECRET') return 'a'.repeat(32);
+        if (key === 'APP_URL') return 'http://localhost:3000';
+        return '';
+      }),
+    } as unknown as ConfigService;
+
+    prismaMock = {
+      restaurant: {
+        findUniqueOrThrow: jest.fn().mockResolvedValue({
+          id: 'rest-1',
+          name: 'Spice Garden',
+          address: 'MG Road',
+          gstin: '29ABCDE1234F1Z5',
+          fssaiNumber: '11223344556677',
+          phone: '+919876543210',
+          settings: { defaultGstRate: 5, pricesIncludeTax: false },
+        }),
+      },
+      order: { findMany: jest.fn(), update: jest.fn() },
+      orderItem: { findFirst: jest.fn(), update: jest.fn() },
+      table: { findUnique: jest.fn().mockResolvedValue({ number: 'T1' }) },
+      tableSession: { update: jest.fn() },
+      bill: {
+        findUnique: jest.fn(),
+        findFirst: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+      },
+      payment: { create: jest.fn() },
+      coupon: { update: jest.fn() },
+      invoiceCounter: { upsert: jest.fn() },
+      $queryRaw: jest.fn(),
+      $transaction: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb(prismaMock),
+      ),
+    };
+
+    service = new BillsService(
+      prismaMock as unknown as PrismaService,
+      configService as never,
+      { log: jest.fn() } as unknown as AuditService,
+      realtime,
+      new BillPdfService(),
+    );
+  });
+
+  afterEach(() => {
+    realtime.onModuleDestroy();
+  });
+
+  it('blocks requestBill when unaccepted placed orders still exist', async () => {
+    prismaMock.order.findMany.mockResolvedValue([
+      {
+        status: OrderStatus.placed,
+        items: [{ isVoided: false, lineTotalPaise: 10000, gstRate: 5 }],
+      },
+    ]);
+
+    await expect(service.requestBill(session)).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('rejects markPaid if bill is already paid', async () => {
+    prismaMock.bill.findFirst.mockResolvedValue({
+      id: 'bill-1',
+      status: BillStatus.paid,
+      payments: [],
+      session,
+    });
+
+    await expect(
+      service.markPaid('rest-1', 'staff-1', 'bill-1', {
+        method: PaymentMethod.cash,
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('generates sequential FY invoice number on markPaid inside transaction', async () => {
+    prismaMock.$queryRaw.mockResolvedValueOnce([{ last_sequence: 7 }]);
+    const inv = await service.generateNextInvoiceNumber(
+      prismaMock as unknown as never,
+      'rest-1',
+      new Date('2026-12-12T10:00:00Z'),
+    );
+    expect(inv).toBe('2026-27/0007');
+  });
+});

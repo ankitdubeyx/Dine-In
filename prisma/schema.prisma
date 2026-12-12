@@ -42,6 +42,24 @@ enum OrderPlacedBy {
   staff
 }
 
+enum BillStatus {
+  open
+  requested
+  paid
+  closed
+}
+
+enum PaymentMethod {
+  cash
+  upi
+  card
+}
+
+enum CouponType {
+  percent
+  flat
+}
+
 model Restaurant {
   id              String   @id @default(uuid()) @db.Uuid
   name            String
@@ -57,13 +75,17 @@ model Restaurant {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  staffUsers    StaffUser[]
-  auditLogs     AuditLog[]
-  tables        Table[]
-  categories    Category[]
-  menuItems     MenuItem[]
-  tableSessions TableSession[]
-  orders        Order[]
+  staffUsers      StaffUser[]
+  auditLogs       AuditLog[]
+  tables          Table[]
+  categories      Category[]
+  menuItems       MenuItem[]
+  tableSessions   TableSession[]
+  orders          Order[]
+  bills           Bill[]
+  payments        Payment[]
+  coupons         Coupon[]
+  invoiceCounters InvoiceCounter[]
 
   @@map("restaurants")
 }
@@ -259,6 +281,7 @@ model TableSession {
   primaryTable   Table      @relation("PrimaryTableSessions", fields: [tableId], references: [id], onDelete: Restrict)
   attachedTables Table[]    @relation("CurrentActiveSession")
   orders         Order[]
+  bill           Bill?
 
   @@index([restaurantId, status])
   @@index([tableId, status])
@@ -315,4 +338,95 @@ model OrderItem {
 
   @@index([orderId])
   @@map("order_items")
+}
+
+model InvoiceCounter {
+  id            String   @id @default(uuid()) @db.Uuid
+  restaurantId  String   @map("restaurant_id") @db.Uuid
+  financialYear String   @map("financial_year")
+  lastSequence  Int      @default(0) @map("last_sequence")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, financialYear])
+  @@map("invoice_counters")
+}
+
+model Coupon {
+  id            String     @id @default(uuid()) @db.Uuid
+  restaurantId  String     @map("restaurant_id") @db.Uuid
+  code          String
+  type          CouponType
+  value         Decimal    @db.Decimal(10, 2)
+  minOrderPaise Int        @default(0) @map("min_order_paise")
+  validFrom     DateTime?  @map("valid_from")
+  validTo       DateTime?  @map("valid_to")
+  usageLimit    Int?       @map("usage_limit")
+  usedCount     Int        @default(0) @map("used_count")
+  isActive      Boolean    @default(true) @map("is_active")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  bills      Bill[]
+
+  @@unique([restaurantId, code])
+  @@index([restaurantId, isActive])
+  @@map("coupons")
+}
+
+model Bill {
+  id                   String     @id @default(uuid()) @db.Uuid
+  restaurantId         String     @map("restaurant_id") @db.Uuid
+  sessionId            String     @unique @map("session_id") @db.Uuid
+  invoiceNumber        String?    @map("invoice_number")
+  status               BillStatus @default(open)
+  pricesIncludeTax     Boolean    @default(false) @map("prices_include_tax")
+  menuTotalPaise       Int        @default(0) @map("menu_total_paise")
+  subtotalPaise        Int        @default(0) @map("subtotal_paise")
+  discountType         CouponType? @map("discount_type")
+  discountValue        Decimal?   @map("discount_value") @db.Decimal(10, 2)
+  grossDiscountPaise   Int        @default(0) @map("gross_discount_paise")
+  discountPaise        Int        @default(0) @map("discount_paise")
+  discountReason       String?    @map("discount_reason")
+  couponId             String?    @map("coupon_id") @db.Uuid
+  serviceChargePaise   Int        @default(0) @map("service_charge_paise")
+  cgstPaise            Int        @default(0) @map("cgst_paise")
+  sgstPaise            Int        @default(0) @map("sgst_paise")
+  roundOffPaise        Int        @default(0) @map("round_off_paise")
+  totalPaise           Int        @default(0) @map("total_paise")
+  paidAt               DateTime?  @map("paid_at")
+  createdAt            DateTime   @default(now()) @map("created_at")
+  updatedAt            DateTime   @updatedAt @map("updated_at")
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  session    TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  coupon     Coupon?      @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  payments   Payment[]
+
+  @@unique([restaurantId, invoiceNumber])
+  @@index([restaurantId, status, createdAt])
+  @@map("bills")
+}
+
+model Payment {
+  id                String        @id @default(uuid()) @db.Uuid
+  restaurantId      String        @map("restaurant_id") @db.Uuid
+  billId            String        @map("bill_id") @db.Uuid
+  method            PaymentMethod
+  amountPaise       Int           @map("amount_paise")
+  reference         String?
+  receivedByStaffId String        @map("received_by_staff_id") @db.Uuid
+  paidAt            DateTime      @default(now()) @map("paid_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  bill       Bill       @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, paidAt])
+  @@index([billId])
+  @@map("payments")
 }
