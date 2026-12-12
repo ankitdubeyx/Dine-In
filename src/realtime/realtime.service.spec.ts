@@ -39,4 +39,15 @@ describe('RealtimeService', () => {
     const poll1Empty = service.pollSession('sess-1', '1');
     expect(poll1Empty.events).toHaveLength(0);
   });
+
+  it('completes active SSE streams immediately on module destroy so server shuts down cleanly', async () => {
+    const completion = firstValueFrom(
+      service.subscribeStaff('rest-1').pipe(toArray()),
+    );
+    service.emitToStaff('rest-1', 'order.placed', { orderId: 'o1' });
+    service.onModuleDestroy();
+    const received = await completion;
+    expect(received).toHaveLength(1);
+    expect(received[0].type).toBe('order.placed');
+  });
 });

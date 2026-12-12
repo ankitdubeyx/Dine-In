@@ -1,5 +1,14 @@
 import { Injectable, MessageEvent, OnModuleDestroy } from '@nestjs/common';
-import { concat, from, interval, map, merge, Observable, Subject } from 'rxjs';
+import {
+  concat,
+  from,
+  interval,
+  map,
+  merge,
+  Observable,
+  Subject,
+  takeUntil,
+} from 'rxjs';
 
 export interface RealtimeEnvelope {
   id: string;
@@ -20,6 +29,7 @@ const HEARTBEAT_INTERVAL_MS = 20_000;
 @Injectable()
 export class RealtimeService implements OnModuleDestroy {
   private readonly channels = new Map<string, ChannelState>();
+  private readonly destroy$ = new Subject<void>();
 
   emitToStaff(
     restaurantId: string,
@@ -60,6 +70,8 @@ export class RealtimeService implements OnModuleDestroy {
   }
 
   onModuleDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     for (const channel of this.channels.values()) {
       channel.subject.complete();
     }
@@ -120,7 +132,9 @@ export class RealtimeService implements OnModuleDestroy {
       ),
     );
 
-    const live$ = merge(channel.subject.asObservable(), heartbeats$);
+    const live$ = merge(channel.subject.asObservable(), heartbeats$).pipe(
+      takeUntil(this.destroy$),
+    );
     return missed.length > 0 ? concat(from(missed), live$) : live$;
   }
 
