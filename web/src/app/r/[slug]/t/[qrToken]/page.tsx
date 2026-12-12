@@ -249,7 +249,13 @@ export default function CustomerMenuPage() {
                   ? 'This session is already paid. You can view your bill or leave a review.'
                   : scanData.session.status === 'bill_requested'
                     ? 'Bill requested. Please settle at the counter.'
-                    : 'Restaurant is currently closed or paused for new orders.'}
+                    : !scanData.restaurant.isOpen
+                      ? 'Restaurant is currently closed.'
+                      : !scanData.restaurant.acceptingOrders
+                        ? 'Restaurant is temporarily paused for new orders.'
+                        : !scanData.restaurant.currentlyWithinTimings
+                          ? 'Restaurant is currently outside operating hours.'
+                          : 'Ordering is unavailable for this table session.'}
               </p>
             </div>
             <Link
