@@ -16,6 +16,8 @@ import {
 } from '@nestjs/swagger';
 import { StaffRole } from '@prisma/client';
 import type { Request } from 'express';
+import { RateLimit } from '../rate-limit/rate-limit.decorator';
+import { RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { AuthService } from './auth.service';
 import { CurrentStaff } from './decorators/current-staff.decorator';
 import { Public } from './decorators/public.decorator';
@@ -36,6 +38,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ keyPrefix: 'auth_login', limit: 10, windowSeconds: 60, scope: 'ip' })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Staff login via email/phone and password' })

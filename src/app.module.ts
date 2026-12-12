@@ -11,6 +11,7 @@ import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PrivacyModule } from './privacy/privacy.module';
+import { RateLimitModule } from './rate-limit/rate-limit.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RedisModule } from './redis/redis.module';
 import { ReportsModule } from './reports/reports.module';
@@ -62,6 +63,7 @@ import { WhatsappModule } from './whatsapp/whatsapp.module';
     }),
     PrismaModule,
     RedisModule,
+    RateLimitModule,
     AuditModule,
     StorageModule,
     RealtimeModule,

@@ -27,6 +27,8 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { AuthenticatedStaff } from '../auth/interfaces/jwt-payload.interface';
+import { RateLimit } from '../rate-limit/rate-limit.decorator';
+import { RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { CurrentSession } from '../sessions/decorators/current-session.decorator';
 import { SessionTokenGuard } from '../sessions/guards/session-token.guard';
 import {
@@ -44,7 +46,14 @@ import { OrdersService } from './orders.service';
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @UseGuards(SessionTokenGuard)
+  @UseGuards(SessionTokenGuard, RateLimitGuard)
+  @RateLimit({
+    keyPrefix: 'order_place',
+    limit: 15,
+    ipLimit: 30,
+    windowSeconds: 60,
+    scope: 'ip_and_session',
+  })
   @Post('sessions/:id/orders')
   @ApiSecurity('session-token')
   @ApiHeader({

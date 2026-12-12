@@ -7,4 +7,5 @@ coverage/
 *.log
 *.tsbuildinfo
 uploads/
+backups/
 .DS_Store

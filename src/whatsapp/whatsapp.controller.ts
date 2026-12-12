@@ -28,6 +28,8 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { AuthenticatedStaff } from '../auth/interfaces/jwt-payload.interface';
+import { RateLimit } from '../rate-limit/rate-limit.decorator';
+import { RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { AllowClosedSession } from '../sessions/decorators/allow-closed-session.decorator';
 import { CurrentSession } from '../sessions/decorators/current-session.decorator';
 import { SessionTokenGuard } from '../sessions/guards/session-token.guard';
@@ -45,7 +47,14 @@ import {
 export class WhatsappController {
   constructor(private readonly whatsappService: WhatsappService) {}
 
-  @UseGuards(SessionTokenGuard)
+  @UseGuards(SessionTokenGuard, RateLimitGuard)
+  @RateLimit({
+    keyPrefix: 'phone_submit',
+    limit: 5,
+    ipLimit: 15,
+    windowSeconds: 60,
+    scope: 'ip_and_session',
+  })
   @Post('sessions/:id/phone')
   @HttpCode(HttpStatus.OK)
   @ApiSecurity('session-token')
@@ -73,8 +82,15 @@ export class WhatsappController {
     return this.whatsappService.deleteCustomerPhone(session);
   }
 
-  @UseGuards(SessionTokenGuard)
+  @UseGuards(SessionTokenGuard, RateLimitGuard)
   @AllowClosedSession()
+  @RateLimit({
+    keyPrefix: 'wa_send',
+    limit: 3,
+    ipLimit: 10,
+    windowSeconds: 300,
+    scope: 'ip_and_session',
+  })
   @Post('sessions/:id/send-bill-whatsapp')
   @HttpCode(HttpStatus.OK)
   @ApiSecurity('session-token')
@@ -104,8 +120,14 @@ export class WhatsappController {
     );
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, RateLimitGuard)
   @Roles(StaffRole.owner, StaffRole.manager, StaffRole.waiter)
+  @RateLimit({
+    keyPrefix: 'wa_staff_send',
+    limit: 20,
+    windowSeconds: 60,
+    scope: 'ip',
+  })
   @Post('bills/:id/send-whatsapp')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth('bearer')

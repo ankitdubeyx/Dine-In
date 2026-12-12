@@ -34,6 +34,8 @@ async function bootstrap(): Promise<void> {
 
   initSentry(sentryDsn, nodeEnv);
 
+  app.set('trust proxy', 1);
+
   if (storageProvider === 'local') {
     app.useStaticAssets(path.resolve(localUploadDir), { prefix: '/uploads/' });
   }

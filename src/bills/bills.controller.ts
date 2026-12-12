@@ -25,6 +25,8 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { AuthenticatedStaff } from '../auth/interfaces/jwt-payload.interface';
+import { RateLimit } from '../rate-limit/rate-limit.decorator';
+import { RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { AllowClosedSession } from '../sessions/decorators/allow-closed-session.decorator';
 import { CurrentSession } from '../sessions/decorators/current-session.decorator';
 import { SessionTokenGuard } from '../sessions/guards/session-token.guard';
@@ -41,7 +43,14 @@ import {
 export class BillsController {
   constructor(private readonly billsService: BillsService) {}
 
-  @UseGuards(SessionTokenGuard)
+  @UseGuards(SessionTokenGuard, RateLimitGuard)
+  @RateLimit({
+    keyPrefix: 'bill_request',
+    limit: 5,
+    ipLimit: 15,
+    windowSeconds: 60,
+    scope: 'ip_and_session',
+  })
   @Post('sessions/:id/request-bill')
   @HttpCode(HttpStatus.OK)
   @ApiSecurity('session-token')

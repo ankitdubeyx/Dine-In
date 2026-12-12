@@ -1,43 +1,74 @@
 # Dine-In QR Table-Ordering Backend
 
-REST API for a dine-in QR table-ordering system designed for Indian restaurants (GST, FSSAI, DPDP Act 2023, WhatsApp Business Cloud API), architected as a modular NestJS monolith ready for multi-restaurant expansion.
+Production REST API (NestJS + TypeScript + PostgreSQL + Redis) for a dine-in QR table-ordering system designed for Indian restaurants (GST, FSSAI, DPDP Act 2023, WhatsApp Business Cloud API), architected as a single modular monolith ready for multi-restaurant expansion.
 
-## Tech Stack
-- **Runtime / Framework:** Node.js + NestJS (TypeScript) under `/api/v1`
-- **Database & Migrations:** PostgreSQL + Prisma Migrate
-- **Cache / Queues / Rate Limiting:** Redis (`ioredis`)
-- **Auth & Security:** Argon2id password hashing, short-lived JWT access tokens, rotating refresh tokens with family reuse detection, role-based access control (`owner`, `manager`, `waiter`, `kitchen`), Helmet, strict CORS, Zod env validation
-- **Observability:** Pino structured HTTP logging (`nestjs-pino` with secret redaction), Sentry error hook, `/api/v1/health`
-- **API Docs:** OpenAPI / Swagger UI at `/api/docs`
+## Architecture Overview
+- **API Prefix & Docs:** All REST endpoints live under `/api/v1`; auto-generated OpenAPI/Swagger UI at `/api/docs`.
+- **Database:** PostgreSQL + Prisma Migrate (`prisma/schema.prisma`, `prisma/migrations/`). Monetary amounts are stored in integer **paise** (`price_paise`, `total_paise`) to eliminate floating-point drift.
+- **Realtime (SSE):** `RealtimeService` streams staff/kitchen alerts (`alertSound: true`) and customer session updates with 20s heartbeats, `Last-Event-ID` replay buffer, and `/poll` fallback endpoints.
+- **Queues & Rate Limiting:** Redis (`ioredis`) powers fixed-window Lua rate limiting (`RateLimitGuard`) and BullMQ retries for WhatsApp bill delivery.
+- **Storage:** Abstracted behind `StorageProvider` (`local` static `/uploads/` for dev, `vercel_blob` via `BLOB_READ_WRITE_TOKEN` for production).
+- **PDF & QR Generation:** Server-side PDF rendering via `pdfkit` (no Chromium dependency) and QR PNG/PDF/A4-sheet rendering via `qrcode`.
+- **Security & Compliance:** Argon2id passwords, short-lived JWT access tokens + rotating refresh tokens with reuse family revocation, Helmet, strict CORS, Zod env validation, Pino log redaction, Sentry error hook, and DPDP Act 2023 consent/erasure/retention workflows.
 
-## Local Setup
+## Module Structure
+`auth`, `restaurants`, `staff`, `tables`, `menu`, `sessions`, `orders`, `bills`, `whatsapp`, `reviews`, `reports`, `coupons`, `realtime`, `audit`, `privacy`, `rate-limit`, `storage`, `health`, `prisma`, `redis`.
 
-1. Copy environment variables:
+## Local Development (Docker Compose)
+1. Copy env file and adjust secrets if needed:
    ```bash
    cp .env.example .env
    ```
-2. Start PostgreSQL, Redis, and the API via Docker Compose:
+2. Start PostgreSQL, Redis, and the API (automatically runs `prisma migrate deploy`):
    ```bash
    docker-compose up --build
    ```
-3. Or run locally with Node.js (requires PostgreSQL & Redis running):
+3. Seed demo data (1 restaurant `spice-garden`, 10 tables `T1`–`T10`, veg/non-veg/egg menu with variants & addons, and `owner`/`manager`/`waiter`/`kitchen` accounts):
    ```bash
-   npm install
-   npx prisma migrate deploy
-   npm run start:dev
+   npx prisma db seed
    ```
+4. Open Swagger docs at `http://localhost:3000/api/docs` and health check at `http://localhost:3000/api/v1/health`.
+
+## Running Locally Without Docker
+Requires PostgreSQL 16+ and Redis 7+:
+```bash
+npm install
+cp .env.example .env
+npx prisma generate
+npx prisma migrate deploy
+npx prisma db seed
+npm run start:dev
+```
 
 ## Running Tests
 ```bash
+npm run build
 npm test
 npm run test:e2e
 ```
+> Note: Unit and HTTP e2e suites run with mocked `PrismaService`/`RedisService` stubs and `BULLMQ_ENABLED=false` (configured in `test/setup-env.ts`), so they execute cleanly without requiring a live Postgres/Redis daemon.
+
+## Database Backup & Restore Verification
+Daily `pg_dump` backup (`RETENTION_DAYS=14` default):
+```bash
+DATABASE_URL="postgresql://user:pass@host:5432/dine_in_qr" ./scripts/backup-db.sh
+```
+Restore test procedure (restores into a temporary scratch database, verifies row counts across `restaurants`, `tables`, `orders`, `bills`, `payments`, and drops the scratch DB):
+```bash
+ADMIN_DATABASE_URL="postgresql://user:pass@host:5432/postgres" ./scripts/restore-test.sh ./backups/dine_in_qr_YYYYMMDDTHHMMSSZ.dump
+```
+
+## Deployment Notes (Mumbai Region — Render / Railway / Single VPS)
+- Deploy PostgreSQL, Redis, and the Node API container (`Dockerfile`) in Mumbai (`ap-south-1` / Singapore fallback) for minimal latency.
+- Set strong random 32+ char `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.
+- Set `CORS_ORIGINS` to your customer QR web domain and staff dashboard domain.
+- Set `STORAGE_PROVIDER=vercel_blob` and `BLOB_READ_WRITE_TOKEN` for managed image uploads.
+- Set `WHATSAPP_PROVIDER=meta` along with `WHATSAPP_META_ACCESS_TOKEN`, `WHATSAPP_META_PHONE_NUMBER_ID`, `WHATSAPP_META_APP_SECRET`, `WHATSAPP_META_WEBHOOK_VERIFY_TOKEN`, and `WHATSAPP_BILL_TEMPLATE_NAME` once your Meta utility template is approved.
 
 ## Build Milestones
-1. **Step 1 (Completed):** Project setup, Docker, config validation, Prisma schema & initial migration, Pino/Sentry/Helmet/Swagger, Health endpoint, Staff Auth (Argon2id, JWT access + rotating refresh tokens, RBAC guards).
-2. **Step 2 (Completed):** Restaurant settings & DPDP/FSSAI public info (`GET /r/:slug/info`), Staff CRUD (`/staff`), Tables CRUD & QR PNG/PDF/printable sheet generation (`/tables`), Menu categories/items/variants/addons + IST timing filters + instant out-of-stock toggle (`/menu`, `GET /r/:slug/menu`), and abstracted Storage (`local` or `vercel_blob` via `BLOB_READ_WRITE_TOKEN`).
-3. **Step 3 (Completed):** Table sessions (`pending | active | bill_requested | paid | closed`), QR scan session creation (`GET /r/:slug/t/:qrToken`), table move/merge/open/close, customer & staff ordering with `Idempotency-Key`, server-side pricing & snapshots, staff-only order transitions & KOT receipt (`GET /orders/:id/kot`), and SSE realtime streams + `Last-Event-ID` + polling fallback.
-4. **Step 4 (Completed):** Billing & GST math (inclusive/exclusive, proportional pre-tax discount, GST on service charge, 50/50 CGST/SGST split, whole-rupee round-off), gap-free Indian FY sequential invoice numbering (`2026-27/0001` via DB row lock), itemised Tax Invoice PDF (`pdfkit`) + signed expiring download URLs, owner-only discounts, item voids, counter payments (`cash | upi | card`), and audit logs viewer (`GET /audit-logs`).
-5. **Step 5 (Completed):** WhatsApp bill PDF delivery (`Mock` + `Meta Cloud API`, BullMQ retries, `wa.me` share link fallback, HMAC-verified delivery webhooks), verified reviews (with unconditional Google review link), owner/manager reports + CSV export, coupons CRUD, and DPDP Act 2023 phone deletion & retention job.
-6. **Step 6 (Next):** Rate limiting (Redis), database backup/restore scripts & docs, seed script, full integration tests, hardening.
-6. **Step 6:** Rate limiting, full integration tests, backup/restore docs, hardening.
+1. **Step 1 (Completed):** Project setup, Docker, config validation, Prisma schema & initial migration, Pino/Sentry/Helmet/Swagger, Health endpoint, Staff Auth & RBAC.
+2. **Step 2 (Completed):** Restaurant settings & DPDP/FSSAI public info, Staff CRUD, Tables CRUD & QR PNG/PDF/printable sheet generation, Menu & IST timing filters, Storage abstraction.
+3. **Step 3 (Completed):** Table sessions, QR scan session entry, table move/merge, idempotent ordering with server-side pricing & snapshots, staff order handling & KOT, SSE realtime streams.
+4. **Step 4 (Completed):** GST billing (inclusive/exclusive, proportional discount, service charge GST, CGST/SGST split, whole-rupee round-off), gap-free FY invoice numbering, PDF invoices, counter payments, audit logs viewer.
+5. **Step 5 (Completed):** WhatsApp bill PDF delivery (`Mock` + `Meta Cloud API`, BullMQ retries, `wa.me` fallback, HMAC webhooks), verified reviews, reports + CSV export, coupons CRUD, DPDP deletion & retention job.
+6. **Step 6 (Completed):** Redis Lua rate limiting (`RateLimitGuard`), Prisma demo seed script, daily backup & restore-test scripts, full end-to-end integration test, and production docs.
