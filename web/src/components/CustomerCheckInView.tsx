@@ -9,25 +9,20 @@ const QUICK_TABLES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
 interface CustomerCheckInViewProps {
   initialSlug: string;
-  allowSlugChange?: boolean;
 }
 
-export function CustomerCheckInView({
-  initialSlug,
-  allowSlugChange = false,
-}: CustomerCheckInViewProps) {
+export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
   const router = useRouter();
-  const [slug, setSlug] = useState(initialSlug);
+  const slug = initialSlug.trim() || 'spice-garden';
+
   const [info, setInfo] = useState<RestaurantPublicInfo | null>(null);
   const [tableNumber, setTableNumber] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const normalizedSlug = slug.trim() || initialSlug;
-
   useEffect(() => {
     let active = true;
-    apiFetch<RestaurantPublicInfo>(`/r/${encodeURIComponent(normalizedSlug)}/info`)
+    apiFetch<RestaurantPublicInfo>(`/r/${encodeURIComponent(slug)}/info`)
       .then((data) => {
         if (active) setInfo(data);
       })
@@ -37,13 +32,13 @@ export function CustomerCheckInView({
     return () => {
       active = false;
     };
-  }, [normalizedSlug]);
+  }, [slug]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const cleaned = tableNumber.trim();
     if (!cleaned) {
-      setError('Please enter your table number to continue.');
+      setError('Please select a table number to continue.');
       return;
     }
 
@@ -51,18 +46,18 @@ export function CustomerCheckInView({
     setError(null);
     try {
       const res = await apiFetch<{ qrToken: string }>(
-        `/r/${encodeURIComponent(normalizedSlug)}/resolve-table`,
+        `/r/${encodeURIComponent(slug)}/resolve-table`,
         {
           method: 'POST',
           body: JSON.stringify({ tableNumber: cleaned }),
         },
       );
-      router.push(`/r/${encodeURIComponent(normalizedSlug)}/t/${res.qrToken}`);
+      router.push(`/r/${encodeURIComponent(slug)}/t/${res.qrToken}`);
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.message
-          : 'Could not find that table number. Please check your table tent.',
+          : 'Unable to reach the restaurant server. Make sure the backend is running on port 3000.',
       );
       setSubmitting(false);
     }
@@ -92,68 +87,19 @@ export function CustomerCheckInView({
               </span>
               <span>Customer Table Check-In</span>
             </div>
-            <h1 className="font-display text-2xl font-bold text-on-surface mb-1.5">
+            <h1 className="font-display text-2xl font-bold text-on-surface">
               Welcome{info?.name ? ` to ${info.name}` : ''}
             </h1>
-            <p className="text-sm text-on-surface-variant">
-              No account or password needed. Enter your table number to view the
-              menu and order directly.
-            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            {allowSlugChange && (
-              <div>
-                <label
-                  htmlFor="restaurant-slug"
-                  className="block text-xs font-semibold text-on-surface-variant mb-1.5"
-                >
-                  Restaurant Code
-                </label>
-                <input
-                  id="restaurant-slug"
-                  type="text"
-                  value={slug}
-                  onChange={(e) => {
-                    setSlug(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder="spice-garden"
-                  className="w-full h-11 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            )}
-
-            <div>
-              <label
-                htmlFor="table-number"
-                className="block text-sm font-semibold text-on-surface mb-2"
-              >
-                Table Number
-              </label>
-              <input
-                id="table-number"
-                type="text"
-                value={tableNumber}
-                onChange={(e) => {
-                  setTableNumber(e.target.value);
-                  setError(null);
-                }}
-                placeholder="e.g. 4 or T4"
-                className="w-full h-16 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-display text-2xl font-bold tabular-nums placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-              {error && <p className="mt-2 text-xs text-error">{error}</p>}
-            </div>
-
             <div>
               <span className="block text-xs font-semibold text-on-surface-variant mb-2.5">
                 Quick select table
               </span>
               <div className="grid grid-cols-5 gap-2">
                 {QUICK_TABLES.map((num) => {
-                  const active =
-                    tableNumber.trim().toUpperCase() === num ||
-                    tableNumber.trim().toUpperCase() === `T${num}`;
+                  const active = tableNumber === num;
                   return (
                     <button
                       key={num}
@@ -173,6 +119,7 @@ export function CustomerCheckInView({
                   );
                 })}
               </div>
+              {error && <p className="mt-3 text-xs font-medium text-error">{error}</p>}
             </div>
 
             <button
