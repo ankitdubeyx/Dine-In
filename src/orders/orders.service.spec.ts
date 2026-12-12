@@ -39,6 +39,7 @@ describe('OrdersService', () => {
     customerPhone: null,
     whatsappConsent: false,
     whatsappConsentAt: null,
+    phoneDeletedAt: null,
     notes: null,
     createdAt: new Date(),
     updatedAt: new Date(),

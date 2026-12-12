@@ -25,6 +25,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { AuthenticatedStaff } from '../auth/interfaces/jwt-payload.interface';
+import { AllowClosedSession } from '../sessions/decorators/allow-closed-session.decorator';
 import { CurrentSession } from '../sessions/decorators/current-session.decorator';
 import { SessionTokenGuard } from '../sessions/guards/session-token.guard';
 import { BillsService } from './bills.service';
@@ -50,6 +51,7 @@ export class BillsController {
   }
 
   @UseGuards(SessionTokenGuard)
+  @AllowClosedSession()
   @Get('sessions/:id/bill')
   @ApiSecurity('session-token')
   @ApiOperation({ summary: 'Get itemised bill with GST breakdown' })
@@ -58,6 +60,7 @@ export class BillsController {
   }
 
   @UseGuards(SessionTokenGuard)
+  @AllowClosedSession()
   @Get('sessions/:id/bill/pdf')
   @ApiSecurity('session-token')
   @ApiOperation({ summary: 'Download session bill/tax invoice as PDF' })

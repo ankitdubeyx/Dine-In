@@ -6,14 +6,19 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { TableSession, TableSessionStatus } from '@prisma/client';
 import type { Request } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ALLOW_CLOSED_SESSION_KEY } from '../decorators/allow-closed-session.decorator';
 
 @Injectable()
 export class SessionTokenGuard implements CanActivate {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context
@@ -50,7 +55,12 @@ export class SessionTokenGuard implements CanActivate {
       throw new UnauthorizedException('Invalid session token');
     }
 
-    if (session.status === TableSessionStatus.closed) {
+    const allowClosed = this.reflector.getAllAndOverride<boolean>(
+      ALLOW_CLOSED_SESSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (!allowClosed && session.status === TableSessionStatus.closed) {
       throw new ForbiddenException(
         'This table session has closed; please scan the table QR again for a new visit',
       );

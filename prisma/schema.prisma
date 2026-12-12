@@ -60,6 +60,20 @@ enum CouponType {
   flat
 }
 
+enum WhatsappMessageStatus {
+  queued
+  sent
+  delivered
+  read
+  failed
+}
+
+enum ReviewStatus {
+  visible
+  hidden
+  flagged
+}
+
 model Restaurant {
   id              String   @id @default(uuid()) @db.Uuid
   name            String
@@ -82,10 +96,12 @@ model Restaurant {
   menuItems       MenuItem[]
   tableSessions   TableSession[]
   orders          Order[]
-  bills           Bill[]
-  payments        Payment[]
-  coupons         Coupon[]
-  invoiceCounters InvoiceCounter[]
+  bills            Bill[]
+  payments         Payment[]
+  coupons          Coupon[]
+  invoiceCounters  InvoiceCounter[]
+  whatsappMessages WhatsappMessage[]
+  reviews          Review[]
 
   @@map("restaurants")
 }
@@ -273,6 +289,7 @@ model TableSession {
   customerPhone     String?            @map("customer_phone")
   whatsappConsent   Boolean            @default(false) @map("whatsapp_consent")
   whatsappConsentAt DateTime?          @map("whatsapp_consent_at")
+  phoneDeletedAt    DateTime?          @map("phone_deleted_at")
   notes             String?
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -282,6 +299,7 @@ model TableSession {
   attachedTables Table[]    @relation("CurrentActiveSession")
   orders         Order[]
   bill           Bill?
+  review         Review?
 
   @@index([restaurantId, status])
   @@index([tableId, status])
@@ -401,10 +419,11 @@ model Bill {
   createdAt            DateTime   @default(now()) @map("created_at")
   updatedAt            DateTime   @updatedAt @map("updated_at")
 
-  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  session    TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  coupon     Coupon?      @relation(fields: [couponId], references: [id], onDelete: SetNull)
-  payments   Payment[]
+  restaurant       Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  session          TableSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  coupon           Coupon?           @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  payments         Payment[]
+  whatsappMessages WhatsappMessage[]
 
   @@unique([restaurantId, invoiceNumber])
   @@index([restaurantId, status, createdAt])
@@ -429,4 +448,48 @@ model Payment {
   @@index([restaurantId, paidAt])
   @@index([billId])
   @@map("payments")
+}
+
+model WhatsappMessage {
+  id                String                @id @default(uuid()) @db.Uuid
+  restaurantId      String                @map("restaurant_id") @db.Uuid
+  billId            String                @map("bill_id") @db.Uuid
+  phone             String
+  status            WhatsappMessageStatus @default(queued)
+  provider          String
+  providerMessageId String?               @map("provider_message_id")
+  templateName      String                @map("template_name")
+  sentAt            DateTime?             @map("sent_at")
+  error             String?
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  bill       Bill       @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, createdAt])
+  @@index([billId])
+  @@index([providerMessageId])
+  @@map("whatsapp_messages")
+}
+
+model Review {
+  id               String       @id @default(uuid()) @db.Uuid
+  restaurantId     String       @map("restaurant_id") @db.Uuid
+  sessionId        String       @unique @map("session_id") @db.Uuid
+  rating           Int
+  comment          String?
+  itemRatings      Json?        @map("item_ratings")
+  status           ReviewStatus @default(visible)
+  ownerReply       String?      @map("owner_reply")
+  repliedAt        DateTime?    @map("replied_at")
+  repliedByStaffId String?      @map("replied_by_staff_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  session    TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, status, createdAt])
+  @@map("reviews")
 }

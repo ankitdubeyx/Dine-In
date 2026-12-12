@@ -5,17 +5,22 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { BillsModule } from './bills/bills.module';
 import { type EnvConfig, validateEnv } from './config/env.schema';
+import { CouponsModule } from './coupons/coupons.module';
 import { HealthModule } from './health/health.module';
 import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { PrivacyModule } from './privacy/privacy.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RedisModule } from './redis/redis.module';
+import { ReportsModule } from './reports/reports.module';
 import { RestaurantsModule } from './restaurants/restaurants.module';
+import { ReviewsModule } from './reviews/reviews.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { StaffModule } from './staff/staff.module';
 import { StorageModule } from './storage/storage.module';
 import { TablesModule } from './tables/tables.module';
+import { WhatsappModule } from './whatsapp/whatsapp.module';
 
 @Module({
   imports: [
@@ -69,6 +74,11 @@ import { TablesModule } from './tables/tables.module';
     SessionsModule,
     OrdersModule,
     BillsModule,
+    WhatsappModule.register(),
+    ReviewsModule,
+    ReportsModule,
+    CouponsModule,
+    PrivacyModule,
   ],
 })
 export class AppModule {}

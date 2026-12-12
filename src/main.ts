@@ -14,6 +14,7 @@ import { initSentry } from './config/sentry';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
+    rawBody: true,
   });
 
   const logger = app.get(Logger);

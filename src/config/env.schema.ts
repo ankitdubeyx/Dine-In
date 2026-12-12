@@ -42,6 +42,19 @@ export const envSchema = z.object({
   LOCAL_UPLOAD_DIR: z.string().default('./uploads'),
   BLOB_READ_WRITE_TOKEN: z.string().optional().default(''),
   WHATSAPP_PROVIDER: z.enum(['mock', 'meta']).default('mock'),
+  WHATSAPP_META_ACCESS_TOKEN: z.string().optional().default(''),
+  WHATSAPP_META_PHONE_NUMBER_ID: z.string().optional().default(''),
+  WHATSAPP_META_APP_SECRET: z.string().optional().default(''),
+  WHATSAPP_META_WEBHOOK_VERIFY_TOKEN: z.string().optional().default(''),
+  WHATSAPP_BILL_TEMPLATE_NAME: z
+    .string()
+    .default('restaurant_bill_utility'),
+  WHATSAPP_TEMPLATE_LANGUAGE: z.string().default('en'),
+  BULLMQ_ENABLED: z
+    .union([z.boolean(), z.string()])
+    .optional()
+    .default('true')
+    .transform((v) => v === true || v === 'true'),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

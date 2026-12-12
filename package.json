@@ -21,6 +21,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
@@ -32,6 +33,7 @@
     "@sentry/nestjs": "^11.27.0",
     "@vercel/blob": "^2.9.0",
     "argon2": "^0.45.3",
+    "bullmq": "^6.7.14",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "helmet": "^9.0.0",
