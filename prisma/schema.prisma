@@ -20,6 +20,28 @@ enum VegTag {
   egg
 }
 
+enum TableSessionStatus {
+  pending
+  active
+  bill_requested
+  paid
+  closed
+}
+
+enum OrderStatus {
+  placed
+  accepted
+  preparing
+  served
+  rejected
+  cancelled
+}
+
+enum OrderPlacedBy {
+  customer
+  staff
+}
+
 model Restaurant {
   id              String   @id @default(uuid()) @db.Uuid
   name            String
@@ -35,11 +57,13 @@ model Restaurant {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  staffUsers StaffUser[]
-  auditLogs  AuditLog[]
-  tables     Table[]
-  categories Category[]
-  menuItems  MenuItem[]
+  staffUsers    StaffUser[]
+  auditLogs     AuditLog[]
+  tables        Table[]
+  categories    Category[]
+  menuItems     MenuItem[]
+  tableSessions TableSession[]
+  orders        Order[]
 
   @@map("restaurants")
 }
@@ -108,20 +132,24 @@ model AuditLog {
 }
 
 model Table {
-  id           String   @id @default(uuid()) @db.Uuid
-  restaurantId String   @map("restaurant_id") @db.Uuid
-  number       String
-  name         String?
-  capacity     Int      @default(4)
-  qrToken      String   @unique @map("qr_token")
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id               String   @id @default(uuid()) @db.Uuid
+  restaurantId     String   @map("restaurant_id") @db.Uuid
+  number           String
+  name             String?
+  capacity         Int      @default(4)
+  qrToken          String   @unique @map("qr_token")
+  isActive         Boolean  @default(true) @map("is_active")
+  currentSessionId String?  @map("current_session_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
-  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurant            Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  currentSession        TableSession?  @relation("CurrentActiveSession", fields: [currentSessionId], references: [id], onDelete: SetNull)
+  primaryTableSessions  TableSession[] @relation("PrimaryTableSessions")
 
   @@unique([restaurantId, number])
   @@index([restaurantId, isActive])
+  @@index([currentSessionId])
   @@map("tables")
 }
 
@@ -169,6 +197,7 @@ model MenuItem {
   category   Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   variants   MenuItemVariant[]
   addons     MenuItemAddon[]
+  orderItems OrderItem[]
 
   @@index([restaurantId, categoryId, isAvailable, sortOrder])
   @@map("menu_items")
@@ -209,4 +238,81 @@ model MenuItemAddon {
   @@unique([menuItemId, name])
   @@index([menuItemId, sortOrder])
   @@map("addons")
+}
+
+model TableSession {
+  id                String             @id @default(uuid()) @db.Uuid
+  restaurantId      String             @map("restaurant_id") @db.Uuid
+  tableId           String             @map("table_id") @db.Uuid
+  status            TableSessionStatus @default(pending)
+  sessionToken      String             @unique @map("session_token")
+  openedAt          DateTime           @default(now()) @map("opened_at")
+  closedAt          DateTime?          @map("closed_at")
+  customerPhone     String?            @map("customer_phone")
+  whatsappConsent   Boolean            @default(false) @map("whatsapp_consent")
+  whatsappConsentAt DateTime?          @map("whatsapp_consent_at")
+  notes             String?
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  primaryTable   Table      @relation("PrimaryTableSessions", fields: [tableId], references: [id], onDelete: Restrict)
+  attachedTables Table[]    @relation("CurrentActiveSession")
+  orders         Order[]
+
+  @@index([restaurantId, status])
+  @@index([tableId, status])
+  @@map("table_sessions")
+}
+
+model Order {
+  id                String        @id @default(uuid()) @db.Uuid
+  restaurantId      String        @map("restaurant_id") @db.Uuid
+  sessionId         String        @map("session_id") @db.Uuid
+  roundNumber       Int           @map("round_number")
+  status            OrderStatus   @default(placed)
+  placedBy          OrderPlacedBy @default(customer) @map("placed_by")
+  placedByStaffId   String?       @map("placed_by_staff_id") @db.Uuid
+  acceptedByStaffId String?       @map("accepted_by_staff_id") @db.Uuid
+  notes             String?
+  rejectionReason   String?       @map("rejection_reason")
+  idempotencyKey    String?       @map("idempotency_key")
+  subtotalPaise     Int           @map("subtotal_paise")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  session    TableSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  items      OrderItem[]
+
+  @@unique([sessionId, idempotencyKey])
+  @@unique([sessionId, roundNumber])
+  @@index([restaurantId, status, createdAt])
+  @@index([sessionId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  orderId        String   @map("order_id") @db.Uuid
+  menuItemId     String?  @map("menu_item_id") @db.Uuid
+  itemName       String   @map("item_name")
+  variantName    String?  @map("variant_name")
+  addonNames     String[] @default([]) @map("addon_names")
+  unitPricePaise Int      @map("unit_price_paise")
+  quantity       Int
+  lineTotalPaise Int      @map("line_total_paise")
+  gstRate        Decimal  @map("gst_rate") @db.Decimal(5, 2)
+  spiceLevel     String?  @map("spice_level")
+  notes          String?
+  isVoided       Boolean  @default(false) @map("is_voided")
+  voidReason     String?  @map("void_reason")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  order    Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
 }

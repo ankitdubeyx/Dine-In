@@ -6,9 +6,12 @@ import { AuthModule } from './auth/auth.module';
 import { type EnvConfig, validateEnv } from './config/env.schema';
 import { HealthModule } from './health/health.module';
 import { MenuModule } from './menu/menu.module';
+import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { RealtimeModule } from './realtime/realtime.module';
 import { RedisModule } from './redis/redis.module';
 import { RestaurantsModule } from './restaurants/restaurants.module';
+import { SessionsModule } from './sessions/sessions.module';
 import { StaffModule } from './staff/staff.module';
 import { StorageModule } from './storage/storage.module';
 import { TablesModule } from './tables/tables.module';
@@ -55,12 +58,15 @@ import { TablesModule } from './tables/tables.module';
     RedisModule,
     AuditModule,
     StorageModule,
+    RealtimeModule,
     HealthModule,
     AuthModule,
     RestaurantsModule,
     StaffModule,
     TablesModule,
     MenuModule,
+    SessionsModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}

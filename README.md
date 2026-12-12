@@ -36,7 +36,7 @@ npm run test:e2e
 ## Build Milestones
 1. **Step 1 (Completed):** Project setup, Docker, config validation, Prisma schema & initial migration, Pino/Sentry/Helmet/Swagger, Health endpoint, Staff Auth (Argon2id, JWT access + rotating refresh tokens, RBAC guards).
 2. **Step 2 (Completed):** Restaurant settings & DPDP/FSSAI public info (`GET /r/:slug/info`), Staff CRUD (`/staff`), Tables CRUD & QR PNG/PDF/printable sheet generation (`/tables`), Menu categories/items/variants/addons + IST timing filters + instant out-of-stock toggle (`/menu`, `GET /r/:slug/menu`), and abstracted Storage (`local` or `vercel_blob` via `BLOB_READ_WRITE_TOKEN`).
-3. **Step 3 (Next):** Table sessions, customer ordering (idempotency + server-side pricing), staff order handling, SSE realtime streams.
-4. **Step 4:** Billing, GST (inclusive/exclusive), sequential FY invoice numbering, PDF bill generation, counter payments, audit logs.
+3. **Step 3 (Completed):** Table sessions (`pending | active | bill_requested | paid | closed`), QR scan session creation (`GET /r/:slug/t/:qrToken`), table move/merge/open/close, customer & staff ordering with `Idempotency-Key`, server-side pricing & snapshots, staff-only order transitions & KOT receipt (`GET /orders/:id/kot`), and SSE realtime streams + `Last-Event-ID` + polling fallback.
+4. **Step 4 (Next):** Billing, GST (inclusive/exclusive), sequential FY invoice numbering, PDF bill generation, counter payments, audit logs.
 5. **Step 5:** WhatsApp bill delivery (BullMQ + mock/Meta Cloud API + webhooks), verified reviews, reports & CSV export, DPDP compliance jobs.
 6. **Step 6:** Rate limiting, full integration tests, backup/restore docs, hardening.

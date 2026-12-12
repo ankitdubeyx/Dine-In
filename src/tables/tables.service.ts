@@ -5,7 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma, Table } from '@prisma/client';
+import {
+  OrderStatus,
+  Prisma,
+  Table,
+  TableSessionStatus,
+} from '@prisma/client';
 import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
 import type { EnvConfig } from '../config/env.schema';
@@ -45,10 +50,24 @@ export class TablesService {
       this.prisma.table.findMany({
         where: { restaurantId },
         orderBy: [{ number: 'asc' }],
+        include: {
+          currentSession: {
+            select: {
+              id: true,
+              status: true,
+              openedAt: true,
+              orders: {
+                select: { id: true, status: true },
+              },
+            },
+          },
+        },
       }),
     ]);
 
-    return tables.map((table) => this.serializeTable(table, restaurant.slug));
+    return tables.map((table) =>
+      this.serializeTable(table, restaurant.slug, table.currentSession),
+    );
   }
 
   async create(restaurantId: string, actorId: string, dto: CreateTableDto) {
@@ -170,20 +189,38 @@ export class TablesService {
       throw new NotFoundException('Table not found');
     }
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.table.delete({ where: { id: tableId } });
-      await this.auditService.log(
-        {
-          restaurantId,
-          actorId,
-          action: 'table.delete',
-          entity: 'table',
-          entityId: tableId,
-          before: { number: existing.number, name: existing.name },
-        },
-        tx,
+    if (existing.currentSessionId) {
+      throw new BadRequestException(
+        'Cannot delete a table with an active session; close the session first',
       );
-    });
+    }
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.table.delete({ where: { id: tableId } });
+        await this.auditService.log(
+          {
+            restaurantId,
+            actorId,
+            action: 'table.delete',
+            entity: 'table',
+            entityId: tableId,
+            before: { number: existing.number, name: existing.name },
+          },
+          tx,
+        );
+      });
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2003'
+      ) {
+        throw new BadRequestException(
+          'Cannot delete a table with session history; deactivate it instead',
+        );
+      }
+      throw err;
+    }
   }
 
   async regenerateQr(restaurantId: string, actorId: string, tableId: string) {
@@ -301,7 +338,17 @@ export class TablesService {
     };
   }
 
-  private serializeTable(table: Table, restaurantSlug: string) {
+  private serializeTable(
+    table: Table,
+    restaurantSlug: string,
+    currentSession?: {
+      id: string;
+      status: TableSessionStatus;
+      openedAt: Date;
+      orders: Array<{ id: string; status: OrderStatus }>;
+    } | null,
+  ) {
+    const liveStatus = this.computeLiveStatus(currentSession);
     return {
       id: table.id,
       restaurantId: table.restaurantId,
@@ -311,10 +358,51 @@ export class TablesService {
       qrToken: table.qrToken,
       qrUrl: this.buildQrUrl(restaurantSlug, table.qrToken),
       isActive: table.isActive,
-      liveStatus: 'free' as const,
+      currentSessionId: table.currentSessionId,
+      liveStatus,
+      currentSession: currentSession
+        ? {
+            id: currentSession.id,
+            status: currentSession.status,
+            openedAt: currentSession.openedAt,
+            pendingOrdersCount: currentSession.orders.filter(
+              (o) => o.status === OrderStatus.placed,
+            ).length,
+          }
+        : null,
       createdAt: table.createdAt,
       updatedAt: table.updatedAt,
     };
+  }
+
+  private computeLiveStatus(
+    session?: {
+      status: TableSessionStatus;
+      orders: Array<{ status: OrderStatus }>;
+    } | null,
+  ):
+    | 'free'
+    | 'pending_session'
+    | 'pending_orders'
+    | 'occupied'
+    | 'bill_requested'
+    | 'paid' {
+    if (!session || session.status === TableSessionStatus.closed) {
+      return 'free';
+    }
+    if (session.status === TableSessionStatus.paid) {
+      return 'paid';
+    }
+    if (session.status === TableSessionStatus.bill_requested) {
+      return 'bill_requested';
+    }
+    if (session.orders.some((o) => o.status === OrderStatus.placed)) {
+      return 'pending_orders';
+    }
+    if (session.status === TableSessionStatus.pending) {
+      return 'pending_session';
+    }
+    return 'occupied';
   }
 
   private handleConflict(err: unknown): never {
