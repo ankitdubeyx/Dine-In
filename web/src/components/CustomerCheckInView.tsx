@@ -71,7 +71,7 @@ export function CustomerCheckInView({
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="bg-surface-container-lowest shadow-sm sticky top-0 z-30">
-        <div className="flex justify-between items-center w-full px-4 h-16 max-w-md mx-auto">
+        <div className="flex items-center w-full px-4 h-16 max-w-md mx-auto">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
               <span className="material-symbols-outlined">restaurant_menu</span>
@@ -80,15 +80,6 @@ export function CustomerCheckInView({
               {info?.name ?? 'Dine-In Menu'}
             </span>
           </div>
-          <span
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
-              info?.isOpen === false
-                ? 'bg-error-container text-on-error-container'
-                : 'bg-secondary-container text-on-secondary-container'
-            }`}
-          >
-            {info?.isOpen === false ? 'Closed' : 'Guest Check-In'}
-          </span>
         </div>
       </header>
 
