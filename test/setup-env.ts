@@ -1,4 +1,4 @@
-process.env.NODE_ENV = 'test';
+(process.env as Record<string, string>).NODE_ENV = 'test';
 process.env.PORT = '3000';
 process.env.APP_URL = 'http://localhost:3000';
 process.env.QR_BASE_URL = 'https://example.com';

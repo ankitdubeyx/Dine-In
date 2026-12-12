@@ -29,12 +29,15 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { AuthenticatedStaff } from '../auth/interfaces/jwt-payload.interface';
 import { RealtimeService } from '../realtime/realtime.service';
+import { RateLimit } from '../rate-limit/rate-limit.decorator';
+import { RateLimitGuard } from '../rate-limit/rate-limit.guard';
 import { CurrentSession } from './decorators/current-session.decorator';
 import {
   CloseSessionDto,
   MergeTablesDto,
   MoveSessionDto,
   OpenSessionDto,
+  ResolveTableDto,
 } from './dto/session.dto';
 import { SessionTokenGuard } from './guards/session-token.guard';
 import { SessionsService } from './sessions.service';
@@ -46,6 +49,17 @@ export class SessionsController {
     private readonly sessionsService: SessionsService,
     private readonly realtimeService: RealtimeService,
   ) {}
+
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ keyPrefix: 'resolve_table', limit: 20, windowSeconds: 60, scope: 'ip' })
+  @Post('r/:slug/resolve-table')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Resolve table number (e.g. 4 or T4) from universal /r/:slug entry to its QR token',
+  })
+  resolveTable(@Param('slug') slug: string, @Body() dto: ResolveTableDto) {
+    return this.sessionsService.resolveTableByNumber(slug, dto.tableNumber);
+  }
 
   @Get('r/:slug/t/:qrToken')
   @ApiOperation({

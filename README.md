@@ -72,3 +72,24 @@ ADMIN_DATABASE_URL="postgresql://user:pass@host:5432/postgres" ./scripts/restore
 4. **Step 4 (Completed):** GST billing (inclusive/exclusive, proportional discount, service charge GST, CGST/SGST split, whole-rupee round-off), gap-free FY invoice numbering, PDF invoices, counter payments, audit logs viewer.
 5. **Step 5 (Completed):** WhatsApp bill PDF delivery (`Mock` + `Meta Cloud API`, BullMQ retries, `wa.me` fallback, HMAC webhooks), verified reviews, reports + CSV export, coupons CRUD, DPDP deletion & retention job.
 6. **Step 6 (Completed):** Redis Lua rate limiting (`RateLimitGuard`), Prisma demo seed script, daily backup & restore-test scripts, full end-to-end integration test, and production docs.
+7. **Frontend (`web/`, Completed):** Next.js 15 App Router frontend styled with Saffron & Slate design tokens and wired to `/api/v1` + SSE realtime streams.
+
+## Frontend (Next.js in `web/`)
+```bash
+cd web
+cp .env.example .env.local
+npm install
+npm run dev
+```
+Runs on `http://localhost:3001` (already included in default `CORS_ORIGINS` in `.env.example` and `docker-compose.yml`). Configure `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:3000/api/v1`) and `NEXT_PUBLIC_DEFAULT_RESTAURANT_SLUG` (default `spice-garden`).
+
+### Key Routes
+- **Customer:** `/r/:slug` (table-number entry), `/r/:slug/t/:qrToken` (menu & customize), `/r/:slug/t/:qrToken/cart`, `/r/:slug/t/:qrToken/orders` (live SSE), `/r/:slug/t/:qrToken/bill` (GST breakdown, WhatsApp/PDF, review CTA), `/r/:slug/t/:qrToken/review`.
+- **Staff & Admin:** `/staff/login`, `/staff/orders` (live SSE kitchen/waiter board + alert chime + KOT), `/staff/tables` (grid, open/close/move/merge, POS counter payment), `/admin/tables` (CRUD, QR PNG/PDF & printable A4 sheet), `/admin/reports` (sales metrics, top items, payment split, CSV export, reviews moderation).
+
+### Frontend Verification
+```bash
+cd web
+npm run typecheck
+npm run build
+```

@@ -31,6 +31,46 @@ export class SessionsService {
     return randomBytes(24).toString('base64url');
   }
 
+  async resolveTableByNumber(slug: string, rawTableNumber: string) {
+    const cleaned = rawTableNumber.trim();
+    if (!cleaned) {
+      throw new BadRequestException('Table number is required');
+    }
+
+    const restaurant = await this.prisma.restaurant.findUnique({
+      where: { slug: slug.trim().toLowerCase() },
+      select: { id: true, slug: true, name: true },
+    });
+    if (!restaurant) {
+      throw new NotFoundException(`Restaurant '${slug}' not found`);
+    }
+
+    const normalizedNum = cleaned.toUpperCase();
+    const candidates = normalizedNum.startsWith('T')
+      ? [cleaned, normalizedNum, normalizedNum.slice(1)]
+      : [cleaned, `T${cleaned}`, `t${cleaned}`];
+
+    const table = await this.prisma.table.findFirst({
+      where: {
+        restaurantId: restaurant.id,
+        isActive: true,
+        number: { in: [...new Set(candidates)] },
+      },
+      select: { id: true, number: true, name: true, qrToken: true },
+    });
+
+    if (!table) {
+      throw new NotFoundException(`Table '${cleaned}' not found`);
+    }
+
+    return {
+      restaurantSlug: restaurant.slug,
+      tableNumber: table.number,
+      tableName: table.name,
+      qrToken: table.qrToken,
+    };
+  }
+
   async handleQrScan(slug: string, qrToken: string) {
     const restaurant = await this.prisma.restaurant.findUnique({
       where: { slug: slug.trim().toLowerCase() },
