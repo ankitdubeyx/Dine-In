@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StaffRole {
+  owner
+  manager
+  waiter
+  kitchen
+}
+
+model Restaurant {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String
+  slug            String   @unique
+  address         String?
+  gstin           String?
+  fssaiNumber     String?  @map("fssai_number")
+  phone           String?
+  logoUrl         String?  @map("logo_url")
+  settings        Json     @default("{}")
+  isOpen          Boolean  @default(true) @map("is_open")
+  acceptingOrders Boolean  @default(true) @map("accepting_orders")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  staffUsers StaffUser[]
+  auditLogs  AuditLog[]
+
+  @@map("restaurants")
+}
+
+model StaffUser {
+  id           String    @id @default(uuid()) @db.Uuid
+  restaurantId String    @map("restaurant_id") @db.Uuid
+  name         String
+  email        String?
+  phone        String?
+  passwordHash String    @map("password_hash")
+  role         StaffRole
+  isActive     Boolean   @default(true) @map("is_active")
+  otpEnabled   Boolean   @default(false) @map("otp_enabled")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  restaurant    Restaurant          @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  refreshTokens StaffRefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@unique([restaurantId, email])
+  @@unique([restaurantId, phone])
+  @@index([restaurantId, role, isActive])
+  @@map("staff_users")
+}
+
+model StaffRefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  staffUserId       String    @map("staff_user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash")
+  familyId          String    @map("family_id") @db.Uuid
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  replacedByTokenId String?   @map("replaced_by_token_id") @db.Uuid
+  userAgent         String?   @map("user_agent")
+  ipAddress         String?   @map("ip_address")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  staffUser StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+
+  @@index([staffUserId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("staff_refresh_tokens")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  restaurantId String?  @map("restaurant_id") @db.Uuid
+  actorId      String?  @map("actor_id") @db.Uuid
+  action       String
+  entity       String
+  entityId     String   @map("entity_id")
+  before       Json?
+  after        Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  actor      StaffUser?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}

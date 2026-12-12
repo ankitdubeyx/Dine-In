@@ -1,0 +1,42 @@
+# Dine-In QR Table-Ordering Backend
+
+REST API for a dine-in QR table-ordering system designed for Indian restaurants (GST, FSSAI, DPDP Act 2023, WhatsApp Business Cloud API), architected as a modular NestJS monolith ready for multi-restaurant expansion.
+
+## Tech Stack
+- **Runtime / Framework:** Node.js + NestJS (TypeScript) under `/api/v1`
+- **Database & Migrations:** PostgreSQL + Prisma Migrate
+- **Cache / Queues / Rate Limiting:** Redis (`ioredis`)
+- **Auth & Security:** Argon2id password hashing, short-lived JWT access tokens, rotating refresh tokens with family reuse detection, role-based access control (`owner`, `manager`, `waiter`, `kitchen`), Helmet, strict CORS, Zod env validation
+- **Observability:** Pino structured HTTP logging (`nestjs-pino` with secret redaction), Sentry error hook, `/api/v1/health`
+- **API Docs:** OpenAPI / Swagger UI at `/api/docs`
+
+## Local Setup
+
+1. Copy environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+2. Start PostgreSQL, Redis, and the API via Docker Compose:
+   ```bash
+   docker-compose up --build
+   ```
+3. Or run locally with Node.js (requires PostgreSQL & Redis running):
+   ```bash
+   npm install
+   npx prisma migrate deploy
+   npm run start:dev
+   ```
+
+## Running Tests
+```bash
+npm test
+npm run test:e2e
+```
+
+## Build Milestones
+1. **Step 1 (Completed):** Project setup, Docker, config validation, Prisma schema & initial migration, Pino/Sentry/Helmet/Swagger, Health endpoint, Staff Auth (Argon2id, JWT access + rotating refresh tokens, RBAC guards).
+2. **Step 2 (Next):** Restaurant settings, Tables CRUD, QR token generation (PNG/PDF), Menu categories/items/variants/addons & storage interface.
+3. **Step 3:** Table sessions, customer ordering (idempotency + server-side pricing), staff order handling, SSE realtime streams.
+4. **Step 4:** Billing, GST (inclusive/exclusive), sequential FY invoice numbering, PDF bill generation, counter payments, audit logs.
+5. **Step 5:** WhatsApp bill delivery (BullMQ + mock/Meta Cloud API + webhooks), verified reviews, reports & CSV export, DPDP compliance jobs.
+6. **Step 6:** Rate limiting, full integration tests, backup/restore docs, hardening.
