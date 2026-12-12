@@ -14,6 +14,12 @@ enum StaffRole {
   kitchen
 }
 
+enum VegTag {
+  veg
+  non_veg
+  egg
+}
+
 model Restaurant {
   id              String   @id @default(uuid()) @db.Uuid
   name            String
@@ -31,6 +37,9 @@ model Restaurant {
 
   staffUsers StaffUser[]
   auditLogs  AuditLog[]
+  tables     Table[]
+  categories Category[]
+  menuItems  MenuItem[]
 
   @@map("restaurants")
 }
@@ -96,4 +105,108 @@ model AuditLog {
   @@index([restaurantId, createdAt])
   @@index([entity, entityId])
   @@map("audit_logs")
+}
+
+model Table {
+  id           String   @id @default(uuid()) @db.Uuid
+  restaurantId String   @map("restaurant_id") @db.Uuid
+  number       String
+  name         String?
+  capacity     Int      @default(4)
+  qrToken      String   @unique @map("qr_token")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, number])
+  @@index([restaurantId, isActive])
+  @@map("tables")
+}
+
+model Category {
+  id            String   @id @default(uuid()) @db.Uuid
+  restaurantId  String   @map("restaurant_id") @db.Uuid
+  name          String
+  description   String?
+  sortOrder     Int      @default(0) @map("sort_order")
+  isActive      Boolean  @default(true) @map("is_active")
+  availableFrom String?  @map("available_from")
+  availableTo   String?  @map("available_to")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items      MenuItem[]
+
+  @@unique([restaurantId, name])
+  @@index([restaurantId, isActive, sortOrder])
+  @@map("categories")
+}
+
+model MenuItem {
+  id                 String   @id @default(uuid()) @db.Uuid
+  restaurantId       String   @map("restaurant_id") @db.Uuid
+  categoryId         String   @map("category_id") @db.Uuid
+  name               String
+  description        String?
+  pricePaise         Int      @map("price_paise")
+  imageUrl           String?  @map("image_url")
+  isVeg              Boolean  @default(true) @map("is_veg")
+  vegTag             VegTag   @default(veg) @map("veg_tag")
+  supportsSpiceLevel Boolean  @default(false) @map("supports_spice_level")
+  spiceLevels        String[] @default(["mild", "medium", "spicy"]) @map("spice_levels")
+  isAvailable        Boolean  @default(true) @map("is_available")
+  availableFrom      String?  @map("available_from")
+  availableTo        String?  @map("available_to")
+  sortOrder          Int      @default(0) @map("sort_order")
+  gstRate            Decimal? @map("gst_rate") @db.Decimal(5, 2)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category   Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  variants   MenuItemVariant[]
+  addons     MenuItemAddon[]
+
+  @@index([restaurantId, categoryId, isAvailable, sortOrder])
+  @@map("menu_items")
+}
+
+model MenuItemVariant {
+  id                 String   @id @default(uuid()) @db.Uuid
+  menuItemId         String   @map("menu_item_id") @db.Uuid
+  name               String
+  priceDeltaPaise    Int      @default(0) @map("price_delta_paise")
+  absolutePricePaise Int?     @map("absolute_price_paise")
+  isAvailable        Boolean  @default(true) @map("is_available")
+  sortOrder          Int      @default(0) @map("sort_order")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, name])
+  @@index([menuItemId, sortOrder])
+  @@map("variants")
+}
+
+model MenuItemAddon {
+  id          String   @id @default(uuid()) @db.Uuid
+  menuItemId  String   @map("menu_item_id") @db.Uuid
+  groupName   String?  @map("group_name")
+  name        String
+  pricePaise  Int      @map("price_paise")
+  maxSelect   Int?     @map("max_select")
+  isAvailable Boolean  @default(true) @map("is_available")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, name])
+  @@index([menuItemId, sortOrder])
+  @@map("addons")
 }

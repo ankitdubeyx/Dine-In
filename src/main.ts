@@ -1,16 +1,20 @@
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
+import * as path from 'node:path';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import type { EnvConfig } from './config/env.schema';
 import { initSentry } from './config/sentry';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
 
   const logger = app.get(Logger);
   app.useLogger(logger);
@@ -20,8 +24,18 @@ async function bootstrap(): Promise<void> {
   const port = configService.get('PORT', { infer: true });
   const corsOrigins = configService.get('CORS_ORIGINS', { infer: true });
   const sentryDsn = configService.get('SENTRY_DSN', { infer: true });
+  const storageProvider = configService.get('STORAGE_PROVIDER', {
+    infer: true,
+  });
+  const localUploadDir = configService.get('LOCAL_UPLOAD_DIR', {
+    infer: true,
+  });
 
   initSentry(sentryDsn, nodeEnv);
+
+  if (storageProvider === 'local') {
+    app.useStaticAssets(path.resolve(localUploadDir), { prefix: '/uploads/' });
+  }
 
   app.use(helmet());
   app.enableCors({

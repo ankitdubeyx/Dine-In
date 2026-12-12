@@ -36,7 +36,11 @@ export const envSchema = z.object({
     .regex(durationRegex, 'JWT_REFRESH_EXPIRES_IN must match e.g. 7d, 24h')
     .default('7d'),
   SENTRY_DSN: z.string().optional().default(''),
-  STORAGE_PROVIDER: z.enum(['local', 's3', 'cloudinary']).default('local'),
+  STORAGE_PROVIDER: z
+    .enum(['local', 'vercel_blob', 's3', 'cloudinary'])
+    .default('local'),
+  LOCAL_UPLOAD_DIR: z.string().default('./uploads'),
+  BLOB_READ_WRITE_TOKEN: z.string().optional().default(''),
   WHATSAPP_PROVIDER: z.enum(['mock', 'meta']).default('mock'),
 });
 

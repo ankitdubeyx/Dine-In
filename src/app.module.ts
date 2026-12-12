@@ -1,11 +1,17 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
+import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { type EnvConfig, validateEnv } from './config/env.schema';
 import { HealthModule } from './health/health.module';
+import { MenuModule } from './menu/menu.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
+import { RestaurantsModule } from './restaurants/restaurants.module';
+import { StaffModule } from './staff/staff.module';
+import { StorageModule } from './storage/storage.module';
+import { TablesModule } from './tables/tables.module';
 
 @Module({
   imports: [
@@ -47,8 +53,14 @@ import { RedisModule } from './redis/redis.module';
     }),
     PrismaModule,
     RedisModule,
+    AuditModule,
+    StorageModule,
     HealthModule,
     AuthModule,
+    RestaurantsModule,
+    StaffModule,
+    TablesModule,
+    MenuModule,
   ],
 })
 export class AppModule {}
