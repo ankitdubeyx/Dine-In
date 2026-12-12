@@ -37,7 +37,7 @@ export default function AdminReportsPage() {
       setMenu(fullMenu);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        router.push('/staff/login');
+        router.push('/admin/login');
         return;
       }
       setError(
@@ -49,7 +49,7 @@ export default function AdminReportsPage() {
   useEffect(() => {
     const auth = getStaffAuth();
     if (!auth) {
-      router.push('/staff/login');
+      router.push('/admin/login');
       return;
     }
     setStaff(auth.staff);

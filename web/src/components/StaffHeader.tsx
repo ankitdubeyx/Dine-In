@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
-import { clearStaffAuth, getStaffAuth } from '@/lib/storage';
+import { clearStaffAuth, getLoginPathForRole, getStaffAuth } from '@/lib/storage';
 import type { StaffProfile } from '@/lib/types';
 
 interface StaffHeaderProps {
@@ -39,8 +39,9 @@ export function StaffHeader({
         body: JSON.stringify({ refreshToken: auth.refreshToken }),
       }).catch(() => undefined);
     }
+    const role = auth?.staff.role ?? staff?.role;
     clearStaffAuth();
-    router.push('/staff/login');
+    router.push(getLoginPathForRole(role));
   };
 
   return (

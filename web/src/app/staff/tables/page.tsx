@@ -102,7 +102,7 @@ export default function StaffTablesGridPage() {
       setAcceptingOrders(rest.acceptingOrders);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        router.push('/staff/login');
+        router.push('/admin/login');
         return;
       }
       setError(err instanceof ApiError ? err.message : 'Failed to load tables');
@@ -112,7 +112,7 @@ export default function StaffTablesGridPage() {
   useEffect(() => {
     const auth = getStaffAuth();
     if (!auth) {
-      router.push('/staff/login');
+      router.push('/admin/login');
       return;
     }
     setStaff(auth.staff);

@@ -84,8 +84,8 @@ npm run dev
 Runs on `http://localhost:3001` (already included in default `CORS_ORIGINS` in `.env.example` and `docker-compose.yml`). Configure `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:3000/api/v1`) and `NEXT_PUBLIC_DEFAULT_RESTAURANT_SLUG` (default `spice-garden`).
 
 ### Key Routes
-- **Customer:** `/r/:slug` (table-number entry), `/r/:slug/t/:qrToken` (menu & customize), `/r/:slug/t/:qrToken/cart`, `/r/:slug/t/:qrToken/orders` (live SSE), `/r/:slug/t/:qrToken/bill` (GST breakdown, WhatsApp/PDF, review CTA), `/r/:slug/t/:qrToken/review`.
-- **Staff & Admin:** `/staff/login`, `/staff/orders` (live SSE kitchen/waiter board + alert chime + KOT), `/staff/tables` (grid, open/close/move/merge, POS counter payment), `/admin/tables` (CRUD, QR PNG/PDF & printable A4 sheet), `/admin/reports` (sales metrics, top items, payment split, CSV export, reviews moderation).
+- **Customer:** `/customer/login` (guest table check-in) or `/r/:slug` (restaurant-specific table entry), `/r/:slug/t/:qrToken` (menu & customize), `/r/:slug/t/:qrToken/cart`, `/r/:slug/t/:qrToken/orders` (live SSE), `/r/:slug/t/:qrToken/bill` (GST breakdown, WhatsApp/PDF, review CTA), `/r/:slug/t/:qrToken/review`.
+- **Admin & Staff:** `/admin/login` (owner/manager console), `/kitchen/login` (kitchen KDS login), `/staff/login` (general/waiter login), `/staff/orders` (live SSE kitchen/waiter board + alert chime + KOT), `/staff/tables` (grid, open/close/move/merge, POS counter payment), `/admin/tables` (CRUD, QR PNG/PDF & printable A4 sheet), `/admin/reports` (sales metrics, top items, payment split, CSV export, reviews moderation).
 
 ### Frontend Verification
 ```bash

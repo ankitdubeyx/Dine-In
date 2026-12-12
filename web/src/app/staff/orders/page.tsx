@@ -37,7 +37,7 @@ export default function StaffOrdersDashboardPage() {
       setAcceptingOrders(rest.acceptingOrders);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        router.push('/staff/login');
+        router.push('/kitchen/login');
         return;
       }
       setError(err instanceof ApiError ? err.message : 'Failed to load orders');
@@ -47,7 +47,7 @@ export default function StaffOrdersDashboardPage() {
   useEffect(() => {
     const auth = getStaffAuth();
     if (!auth) {
-      router.push('/staff/login');
+      router.push('/kitchen/login');
       return;
     }
     setStaff(auth.staff);

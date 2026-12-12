@@ -1,4 +1,4 @@
-import type { CartItem, StaffProfile } from './types';
+import type { CartItem, StaffProfile, StaffRole } from './types';
 
 export interface StoredCustomerSession {
   sessionId: string;
@@ -87,6 +87,12 @@ export function saveStaffAuth(auth: StoredStaffAuth): void {
 export function clearStaffAuth(): void {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(STAFF_AUTH_KEY);
+}
+
+export function getLoginPathForRole(role?: StaffRole | null): string {
+  if (role === 'kitchen') return '/kitchen/login';
+  if (role === 'owner' || role === 'manager') return '/admin/login';
+  return '/staff/login';
 }
 
 export function formatInr(amount: number): string {
