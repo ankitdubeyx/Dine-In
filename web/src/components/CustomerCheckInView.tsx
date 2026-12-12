@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { ApiError, apiFetch } from '@/lib/api';
@@ -205,16 +204,6 @@ export function CustomerCheckInView({
             Find your table number on the table tent or scan your table QR code.
             {info?.fssaiNumber ? ` FSSAI: ${info.fssaiNumber}` : ''}
           </p>
-        </div>
-
-        <div className="mt-6 flex items-center justify-center gap-4 text-xs text-on-surface-variant">
-          <Link href="/admin/login" className="text-primary hover:underline">
-            Admin Login
-          </Link>
-          <span>•</span>
-          <Link href="/kitchen/login" className="text-primary hover:underline">
-            Kitchen Login
-          </Link>
         </div>
       </main>
     </div>
