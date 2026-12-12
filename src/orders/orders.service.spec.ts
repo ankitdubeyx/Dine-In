@@ -280,4 +280,52 @@ describe('OrdersService', () => {
       data: { status: TableSessionStatus.active },
     });
   });
+
+  it('omits pricing fields when includePricing is false (kitchen view)', async () => {
+    prismaMock.order.findMany.mockResolvedValue([
+      {
+        id: 'order-k1',
+        restaurantId: 'rest-1',
+        sessionId: 'sess-1',
+        roundNumber: 1,
+        status: OrderStatus.placed,
+        placedBy: OrderPlacedBy.customer,
+        placedByStaffId: null,
+        acceptedByStaffId: null,
+        notes: null,
+        rejectionReason: null,
+        subtotalPaise: 32000,
+        items: [
+          {
+            id: 'oi-1',
+            menuItemId: 'item-1',
+            itemName: 'Butter Chicken',
+            variantName: 'Full',
+            addonNames: ['Extra Butter'],
+            unitPricePaise: 32000,
+            quantity: 1,
+            lineTotalPaise: 32000,
+            gstRate: 5,
+            spiceLevel: 'medium',
+            notes: null,
+            isVoided: false,
+          },
+        ],
+        session: {
+          tableId: 'table-1',
+          primaryTable: { number: 'T1', name: 'Window' },
+        },
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ]);
+
+    const res = await service.listStaffOrders('rest-1', {}, false);
+    expect(res).toHaveLength(1);
+    expect(res[0]).not.toHaveProperty('subtotal');
+    expect(res[0]).not.toHaveProperty('subtotalPaise');
+    expect(res[0].items[0]).not.toHaveProperty('unitPrice');
+    expect(res[0].items[0]).not.toHaveProperty('lineTotal');
+    expect(res[0].items[0].itemName).toBe('Butter Chicken');
+  });
 });

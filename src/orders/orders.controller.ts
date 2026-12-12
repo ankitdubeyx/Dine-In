@@ -94,7 +94,11 @@ export class OrdersController {
     @CurrentStaff() staff: AuthenticatedStaff,
     @Query() query: ListOrdersQueryDto,
   ) {
-    return this.ordersService.listStaffOrders(staff.restaurantId, query);
+    return this.ordersService.listStaffOrders(
+      staff.restaurantId,
+      query,
+      staff.role !== StaffRole.kitchen,
+    );
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

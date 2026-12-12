@@ -52,6 +52,10 @@ export default function AdminReportsPage() {
       router.push('/admin/login');
       return;
     }
+    if (auth.staff.role === 'kitchen') {
+      router.replace('/kitchen');
+      return;
+    }
     setStaff(auth.staff);
     void loadReports();
   }, [router, loadReports]);

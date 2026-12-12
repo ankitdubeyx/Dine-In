@@ -37,12 +37,7 @@ import { TablesService } from './tables.service';
 export class TablesController {
   constructor(private readonly tablesService: TablesService) {}
 
-  @Roles(
-    StaffRole.owner,
-    StaffRole.manager,
-    StaffRole.waiter,
-    StaffRole.kitchen,
-  )
+  @Roles(StaffRole.owner, StaffRole.manager, StaffRole.waiter)
   @Get()
   @ApiOperation({ summary: 'List all restaurant tables with QR URLs' })
   list(@CurrentStaff() staff: AuthenticatedStaff) {

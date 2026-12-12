@@ -14,7 +14,7 @@ export default function KitchenLoginPage() {
       submitLabel="Open Kitchen Display"
       allowedRoles={['kitchen']}
       wrongRoleMessage="Kitchen Login is for kitchen staff accounts (e.g. kitchen@spicegarden.in). Owners and managers should sign in at Admin Login."
-      getRedirectPath={() => '/staff/orders'}
+      getRedirectPath={() => '/kitchen'}
     />
   );
 }

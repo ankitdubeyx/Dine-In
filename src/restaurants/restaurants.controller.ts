@@ -45,12 +45,7 @@ export class RestaurantsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(
-    StaffRole.owner,
-    StaffRole.manager,
-    StaffRole.waiter,
-    StaffRole.kitchen,
-  )
+  @Roles(StaffRole.owner, StaffRole.manager, StaffRole.waiter)
   @Get('restaurant')
   @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Get authenticated staff restaurant & settings' })

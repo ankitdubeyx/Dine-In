@@ -53,7 +53,7 @@ export function StaffHeader({
           </div>
           <div>
             <p className="font-display text-base font-bold text-on-surface leading-tight">
-              Staff &amp; Kitchen Portal
+              {isOwnerOrManager ? 'Admin & Operations' : 'Floor Staff Portal'}
             </p>
             <p className="text-xs text-on-surface-variant">
               {staff ? `${staff.name} • ${staff.role.toUpperCase()}` : 'Loading...'}
@@ -62,16 +62,18 @@ export function StaffHeader({
         </div>
 
         <nav className="flex flex-wrap items-center gap-1.5">
-          <Link
-            href="/staff/tables"
-            className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
-              activeRoute === 'tables'
-                ? 'bg-primary-fixed text-on-primary-fixed'
-                : 'text-on-surface-variant hover:bg-surface-container'
-            }`}
-          >
-            Tables
-          </Link>
+          {staff?.role !== 'kitchen' && (
+            <Link
+              href="/staff/tables"
+              className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                activeRoute === 'tables'
+                  ? 'bg-primary-fixed text-on-primary-fixed'
+                  : 'text-on-surface-variant hover:bg-surface-container'
+              }`}
+            >
+              Tables &amp; POS
+            </Link>
+          )}
           <Link
             href="/staff/orders"
             className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
@@ -80,7 +82,7 @@ export function StaffHeader({
                 : 'text-on-surface-variant hover:bg-surface-container'
             }`}
           >
-            Orders KDS
+            Kitchen &amp; Orders
           </Link>
           {isOwnerOrManager && (
             <>
@@ -92,7 +94,7 @@ export function StaffHeader({
                     : 'text-on-surface-variant hover:bg-surface-container'
                 }`}
               >
-                Admin QR
+                QR Sheets
               </Link>
               <Link
                 href="/admin/reports"
@@ -102,7 +104,14 @@ export function StaffHeader({
                     : 'text-on-surface-variant hover:bg-surface-container'
                 }`}
               >
-                Reports
+                Reports &amp; Stock
+              </Link>
+              <Link
+                href="/kitchen"
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-primary border border-primary/25 hover:bg-primary-fixed/40 transition-colors"
+                title="Open clean full-screen Kitchen Display"
+              >
+                KDS Screen ↗
               </Link>
             </>
           )}

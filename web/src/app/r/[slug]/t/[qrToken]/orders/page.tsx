@@ -195,7 +195,7 @@ export default function CustomerOrdersPage() {
                         )}
                       </div>
                       <span className="font-medium tabular-nums text-on-surface shrink-0">
-                        {formatInr(item.lineTotal)}
+                        {formatInr(item.lineTotal ?? 0)}
                       </span>
                     </li>
                   ))}
@@ -204,7 +204,7 @@ export default function CustomerOrdersPage() {
                 <div className="pt-2 border-t border-outline-variant/40 flex items-center justify-between text-sm font-bold">
                   <span className="text-on-surface-variant">Round Subtotal</span>
                   <span className="tabular-nums text-on-surface">
-                    {formatInr(order.subtotal)}
+                    {formatInr(order.subtotal ?? 0)}
                   </span>
                 </div>
               </section>

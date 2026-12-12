@@ -266,7 +266,11 @@ export class OrdersService {
     return orders.map((o) => this.serializeOrder(o));
   }
 
-  async listStaffOrders(restaurantId: string, query: ListOrdersQueryDto) {
+  async listStaffOrders(
+    restaurantId: string,
+    query: ListOrdersQueryDto,
+    includePricing = true,
+  ) {
     const orders = await this.prisma.order.findMany({
       where: {
         restaurantId,
@@ -288,7 +292,7 @@ export class OrdersService {
     });
 
     return orders.map((o) => ({
-      ...this.serializeOrder(o),
+      ...this.serializeOrder(o, includePricing),
       tableId: o.session.tableId,
       tableNumber: o.session.primaryTable.number,
     }));
@@ -810,7 +814,7 @@ export class OrdersService {
     }
   }
 
-  private serializeOrder(order: OrderWithItems) {
+  private serializeOrder(order: OrderWithItems, includePricing = true) {
     return {
       id: order.id,
       restaurantId: order.restaurantId,
@@ -822,20 +826,32 @@ export class OrdersService {
       acceptedByStaffId: order.acceptedByStaffId,
       notes: order.notes,
       rejectionReason: order.rejectionReason,
-      subtotal: paiseToRupees(order.subtotalPaise),
-      subtotalPaise: order.subtotalPaise,
+      ...(includePricing
+        ? {
+            subtotal: paiseToRupees(order.subtotalPaise),
+            subtotalPaise: order.subtotalPaise,
+          }
+        : {}),
       items: order.items.map((item) => ({
         id: item.id,
         menuItemId: item.menuItemId,
         itemName: item.itemName,
         variantName: item.variantName,
         addonNames: item.addonNames,
-        unitPrice: paiseToRupees(item.unitPricePaise),
-        unitPricePaise: item.unitPricePaise,
+        ...(includePricing
+          ? {
+              unitPrice: paiseToRupees(item.unitPricePaise),
+              unitPricePaise: item.unitPricePaise,
+            }
+          : {}),
         quantity: item.quantity,
-        lineTotal: paiseToRupees(item.lineTotalPaise),
-        lineTotalPaise: item.lineTotalPaise,
-        gstRate: Number(item.gstRate),
+        ...(includePricing
+          ? {
+              lineTotal: paiseToRupees(item.lineTotalPaise),
+              lineTotalPaise: item.lineTotalPaise,
+              gstRate: Number(item.gstRate),
+            }
+          : {}),
         spiceLevel: item.spiceLevel,
         notes: item.notes,
         isVoided: item.isVoided,

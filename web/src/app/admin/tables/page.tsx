@@ -57,6 +57,10 @@ export default function AdminTablesQrPage() {
       router.push('/admin/login');
       return;
     }
+    if (auth.staff.role === 'kitchen') {
+      router.replace('/kitchen');
+      return;
+    }
     setStaff(auth.staff);
     void loadTables();
   }, [router, loadTables]);

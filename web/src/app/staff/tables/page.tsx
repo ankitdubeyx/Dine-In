@@ -115,6 +115,10 @@ export default function StaffTablesGridPage() {
       router.push('/admin/login');
       return;
     }
+    if (auth.staff.role === 'kitchen') {
+      router.replace('/kitchen');
+      return;
+    }
     setStaff(auth.staff);
     void loadTables();
 
@@ -746,7 +750,7 @@ export default function StaffTablesGridPage() {
                           {i.quantity}× {i.itemName}
                         </span>
                         <span className="tabular-nums">
-                          {formatInr(i.lineTotal)}
+                          {formatInr(i.lineTotal ?? 0)}
                         </span>
                       </div>
                     ))}

@@ -15,7 +15,7 @@ export default function StaffLoginPage() {
       allowedRoles={['owner', 'manager', 'waiter', 'kitchen']}
       wrongRoleMessage="Account role is not permitted here."
       getRedirectPath={(role) =>
-        role === 'kitchen' ? '/staff/orders' : '/staff/tables'
+        role === 'kitchen' ? '/kitchen' : '/staff/tables'
       }
     />
   );

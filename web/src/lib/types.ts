@@ -159,10 +159,10 @@ export interface OrderItemResponse {
   itemName: string;
   variantName: string | null;
   addonNames: string[];
-  unitPrice: number;
+  unitPrice?: number;
   quantity: number;
-  lineTotal: number;
-  gstRate: number;
+  lineTotal?: number;
+  gstRate?: number;
   spiceLevel: string | null;
   notes: string | null;
   isVoided: boolean;
@@ -177,7 +177,7 @@ export interface OrderResponse {
   placedBy: 'customer' | 'staff';
   notes: string | null;
   rejectionReason: string | null;
-  subtotal: number;
+  subtotal?: number;
   items: OrderItemResponse[];
   tableId?: string;
   tableNumber?: string;
