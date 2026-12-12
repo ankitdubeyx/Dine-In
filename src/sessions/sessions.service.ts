@@ -163,8 +163,7 @@ export class SessionsService {
       (session.status === TableSessionStatus.pending ||
         session.status === TableSessionStatus.active) &&
       restaurant.isOpen &&
-      restaurant.acceptingOrders &&
-      this.restaurantsService.isWithinOperatingHours(settings);
+      restaurant.acceptingOrders;
 
     return {
       restaurant: {
@@ -175,8 +174,7 @@ export class SessionsService {
         fssaiNumber: restaurant.fssaiNumber,
         isOpen: restaurant.isOpen,
         acceptingOrders: restaurant.acceptingOrders,
-        currentlyWithinTimings:
-          this.restaurantsService.isWithinOperatingHours(settings),
+        currentlyWithinTimings: true,
         googleReviewUrl: settings.googleReviewUrl,
       },
       table: {

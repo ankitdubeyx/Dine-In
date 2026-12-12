@@ -95,12 +95,6 @@ export class OrdersService {
       );
     }
 
-    if (!this.restaurantsService.isWithinOperatingHours(settings, now)) {
-      throw new BadRequestException(
-        'Restaurant is currently outside operating hours',
-      );
-    }
-
     const resolvedLines = await this.resolveAndPriceOrderItems(
       restaurant.id,
       settings.defaultGstRate,

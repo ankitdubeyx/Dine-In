@@ -328,4 +328,43 @@ describe('OrdersService', () => {
     expect(res[0].items[0]).not.toHaveProperty('lineTotal');
     expect(res[0].items[0].itemName).toBe('Butter Chicken');
   });
+
+  it('allows 24x7 customer ordering regardless of timings unless admin pauses/closes', async () => {
+    prismaMock.restaurant.findUniqueOrThrow.mockResolvedValue({
+      id: 'rest-1',
+      name: 'Spice Garden',
+      isOpen: true,
+      acceptingOrders: true,
+      settings: {
+        defaultGstRate: 5,
+        timings: { openTime: '11:00', closeTime: '23:00', daysOpen: [1] },
+      },
+    });
+
+    const lateNight = new Date('2026-12-12T18:10:00Z'); // 23:40 IST Saturday
+    const order = await service.placeCustomerOrder(
+      baseSession,
+      { items: [{ menuItemId: 'item-1', quantity: 1 }] },
+      'idem-247',
+      lateNight,
+    );
+    expect(order.id).toBe('order-1');
+
+    prismaMock.restaurant.findUniqueOrThrow.mockResolvedValue({
+      id: 'rest-1',
+      name: 'Spice Garden',
+      isOpen: true,
+      acceptingOrders: false,
+      settings: { defaultGstRate: 5 },
+    });
+
+    await expect(
+      service.placeCustomerOrder(
+        baseSession,
+        { items: [{ menuItemId: 'item-1', quantity: 1 }] },
+        'idem-paused',
+        lateNight,
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
 });

@@ -8,10 +8,6 @@ import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
 import { normalizeIndianPhone } from '../common/utils/phone.util';
-import {
-  getIstDayOfWeek,
-  isWithinIstTimeWindow,
-} from '../common/utils/time.util';
 import { validateImageFile } from '../common/utils/upload.util';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -271,20 +267,10 @@ export class RestaurantsService {
   }
 
   isWithinOperatingHours(
-    settings: RestaurantSettings,
-    now: Date = new Date(),
+    _settings: RestaurantSettings,
+    _now: Date = new Date(),
   ): boolean {
-    const daysOpen = settings.timings.daysOpen;
-    if (daysOpen && daysOpen.length > 0) {
-      const today = getIstDayOfWeek(now);
-      if (!daysOpen.includes(today)) {
-        return false;
-      }
-    }
-    return isWithinIstTimeWindow(
-      settings.timings.openTime,
-      settings.timings.closeTime,
-      now,
-    );
+    // 24x7 ordering; availability is controlled explicitly via Admin open/pause toggles.
+    return true;
   }
 }

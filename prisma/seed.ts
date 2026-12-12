@@ -34,8 +34,8 @@ async function main(): Promise<void> {
         sessionOpenMode: 'first_scan_pending',
         rotateTokenOnClose: false,
         timings: {
-          openTime: '00:00',
-          closeTime: '23:59',
+          openTime: null,
+          closeTime: null,
           daysOpen: [0, 1, 2, 3, 4, 5, 6],
         },
         googleReviewUrl: null,
