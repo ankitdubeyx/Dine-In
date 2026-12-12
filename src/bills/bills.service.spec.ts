@@ -4,6 +4,7 @@ import {
   BillStatus,
   OrderStatus,
   PaymentMethod,
+  Prisma,
   TableSession,
   TableSessionStatus,
 } from '@prisma/client';
@@ -142,5 +143,64 @@ describe('BillsService', () => {
       new Date('2026-12-12T10:00:00Z'),
     );
     expect(inv).toBe('2026-27/0007');
+  });
+
+  it('recovers gracefully from P2002 race condition on concurrent getCustomerBill', async () => {
+    prismaMock.order.findMany.mockResolvedValue([]);
+    prismaMock.bill.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        id: 'bill-raced',
+        restaurantId: 'rest-1',
+        sessionId: 'sess-1',
+      })
+      .mockResolvedValueOnce({
+        id: 'bill-raced',
+        restaurantId: 'rest-1',
+        sessionId: 'sess-1',
+        invoiceNumber: null,
+        status: BillStatus.open,
+        pricesIncludeTax: false,
+        discountType: null,
+        discountValue: null,
+        discountReason: null,
+        menuTotalPaise: 0,
+        subtotalPaise: 0,
+        grossDiscountPaise: 0,
+        discountPaise: 0,
+        serviceChargePaise: 0,
+        cgstPaise: 0,
+        sgstPaise: 0,
+        roundOffPaise: 0,
+        totalPaise: 0,
+        payments: [],
+        restaurant: {
+          name: 'Spice Garden',
+          address: 'MG Road',
+          gstin: '29ABCDE1234F1Z5',
+          fssaiNumber: '11223344556677',
+          phone: '+919876543210',
+        },
+        session: {
+          primaryTable: { number: 'T8', name: 'Main Hall' },
+          attachedTables: [],
+          orders: [],
+        },
+        paidAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+    prismaMock.bill.create.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('Unique constraint', {
+        code: 'P2002',
+        clientVersion: '6.19.3',
+      }),
+    );
+    prismaMock.bill.update.mockResolvedValueOnce({ id: 'bill-raced' });
+
+    const res = await service.getCustomerBill(session);
+    expect(res.id).toBe('bill-raced');
+    expect(prismaMock.bill.update).toHaveBeenCalledTimes(1);
   });
 });

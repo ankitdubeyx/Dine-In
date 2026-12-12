@@ -711,53 +711,62 @@ export class BillsService {
       discount,
     });
 
-    const billId = await this.prisma.$transaction(async (tx) => {
-      if (transitionSessionToBillRequested) {
-        await tx.tableSession.update({
-          where: { id: sessionId },
-          data: { status: TableSessionStatus.bill_requested },
-        });
-      }
+    const billPayload = {
+      status: targetStatus,
+      pricesIncludeTax: settings.pricesIncludeTax,
+      menuTotalPaise: totals.menuTotalPaise,
+      subtotalPaise: totals.subtotalPaise,
+      grossDiscountPaise: totals.grossDiscountPaise,
+      discountPaise: totals.discountPaise,
+      serviceChargePaise: totals.serviceChargePaise,
+      cgstPaise: totals.cgstPaise,
+      sgstPaise: totals.sgstPaise,
+      roundOffPaise: totals.roundOffPaise,
+      totalPaise: totals.totalPaise,
+    };
 
-      if (existingBill) {
-        await tx.bill.update({
-          where: { id: existingBill.id },
+    const runSave = (updateOnlyId?: string) =>
+      this.prisma.$transaction(async (tx) => {
+        if (transitionSessionToBillRequested) {
+          await tx.tableSession.update({
+            where: { id: sessionId },
+            data: { status: TableSessionStatus.bill_requested },
+          });
+        }
+
+        if (updateOnlyId) {
+          await tx.bill.update({
+            where: { id: updateOnlyId },
+            data: billPayload,
+          });
+          return updateOnlyId;
+        }
+
+        const created = await tx.bill.create({
           data: {
-            status: targetStatus,
-            pricesIncludeTax: settings.pricesIncludeTax,
-            menuTotalPaise: totals.menuTotalPaise,
-            subtotalPaise: totals.subtotalPaise,
-            grossDiscountPaise: totals.grossDiscountPaise,
-            discountPaise: totals.discountPaise,
-            serviceChargePaise: totals.serviceChargePaise,
-            cgstPaise: totals.cgstPaise,
-            sgstPaise: totals.sgstPaise,
-            roundOffPaise: totals.roundOffPaise,
-            totalPaise: totals.totalPaise,
+            restaurantId,
+            sessionId,
+            ...billPayload,
           },
         });
-        return existingBill.id;
-      }
-
-      const created = await tx.bill.create({
-        data: {
-          restaurantId,
-          sessionId,
-          status: targetStatus,
-          pricesIncludeTax: settings.pricesIncludeTax,
-          menuTotalPaise: totals.menuTotalPaise,
-          subtotalPaise: totals.subtotalPaise,
-          grossDiscountPaise: totals.grossDiscountPaise,
-          discountPaise: totals.discountPaise,
-          serviceChargePaise: totals.serviceChargePaise,
-          cgstPaise: totals.cgstPaise,
-          sgstPaise: totals.sgstPaise,
-          roundOffPaise: totals.roundOffPaise,
-          totalPaise: totals.totalPaise,
-        },
+        return created.id;
       });
-      return created.id;
-    });
+
+    let billId: string;
+    try {
+      billId = await runSave(existingBill?.id);
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2002'
+      ) {
+        const raced = await this.prisma.bill.findUnique({ where: { sessionId } });
+        if (!raced) throw err;
+        billId = await runSave(raced.id);
+      } else {
+        throw err;
+      }
+    }
 
     return this.loadSerializedBill(billId);
   }

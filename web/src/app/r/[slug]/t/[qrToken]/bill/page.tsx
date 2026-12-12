@@ -38,6 +38,7 @@ export default function CustomerBillPage() {
         { sessionToken: sess.sessionToken },
       );
       setBill(data);
+      setError(null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load bill');
     } finally {
