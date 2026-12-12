@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StaffHeader } from '@/components/StaffHeader';
@@ -221,9 +220,6 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
     await loadData();
   };
 
-  const isOwnerOrManager =
-    staff?.role === 'owner' || staff?.role === 'manager';
-
   const activeKitchenCount = orders.filter((o) =>
     ['placed', 'accepted', 'preparing'].includes(o.status),
   ).length;
@@ -282,18 +278,6 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
             </nav>
 
             <div className="flex items-center gap-2">
-              {isOwnerOrManager && (
-                <Link
-                  href="/staff/tables"
-                  className="min-h-[40px] px-3 rounded-lg border border-[#4a403a] text-xs font-semibold text-[#ffb59c] hover:bg-[#33302d] flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_back
-                  </span>
-                  Admin Console
-                </Link>
-              )}
-
               <button
                 type="button"
                 onClick={() => setSoundEnabled((s) => !s)}
