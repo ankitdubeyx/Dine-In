@@ -17,14 +17,18 @@ async function hashPassword(plain: string): Promise<string> {
 async function main(): Promise<void> {
   const restaurant = await prisma.restaurant.upsert({
     where: { slug: 'spice-garden' },
-    update: {},
+    update: {
+      name: 'Mogal Mangalam',
+      logoUrl: '/logo.jpg',
+    },
     create: {
-      name: 'Spice Garden Kitchen',
+      name: 'Mogal Mangalam',
       slug: 'spice-garden',
       address: '12 MG Road, Indiranagar, Bengaluru, Karnataka 560038',
       gstin: '29ABCDE1234F1Z5',
       fssaiNumber: '11223344556677',
       phone: '+919876543210',
+      logoUrl: '/logo.jpg',
       isOpen: true,
       acceptingOrders: true,
       settings: {
@@ -48,7 +52,7 @@ async function main(): Promise<void> {
             'All prices are in INR. Counter payments accepted via Cash, UPI, or Card.',
           cancellationNote:
             'Orders once accepted by the kitchen cannot be cancelled. Counter staff can assist with billing queries before payment.',
-          grievanceContactName: 'Spice Garden Grievance Officer',
+          grievanceContactName: 'Mogal Mangalam Grievance Officer',
           grievanceContactEmail: 'privacy@spicegarden.in',
           grievanceContactPhone: '+919876543210',
         },

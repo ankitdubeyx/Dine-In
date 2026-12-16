@@ -16,8 +16,12 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Dine-In QR Table Ordering',
-  description: 'Scan, browse menu, order, and pay at the counter.',
+  title: 'Mogal Mangalam — Dine-In QR Ordering',
+  description:
+    'Welcome to Mogal Mangalam. Scan your table QR code, browse our menu, order directly, and pay at the counter.',
+  icons: {
+    icon: '/logo.jpg',
+  },
 };
 
 export default function RootLayout({

@@ -53,12 +53,16 @@ export function StaffHeader({
     <header className="sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant/60 shadow-sm no-print">
       <div className="max-w-7xl mx-auto px-4 md:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined">restaurant_menu</span>
+          <div className="w-10 h-10 rounded-xl bg-white border border-outline-variant/60 p-0.5 overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/logo.jpg"
+              alt="Mogal Mangalam"
+              className="w-full h-full object-contain rounded-lg"
+            />
           </div>
           <div>
             <p className="font-display text-base font-bold text-on-surface leading-tight">
-              {isOwnerOrManager ? 'Admin & Operations' : 'Floor Staff Portal'}
+              Mogal Mangalam {isOwnerOrManager ? '• Admin' : '• Floor Staff'}
             </p>
             <p className="text-xs text-on-surface-variant">
               {staff ? `${staff.name} • ${staff.role.toUpperCase()}` : 'Loading...'}

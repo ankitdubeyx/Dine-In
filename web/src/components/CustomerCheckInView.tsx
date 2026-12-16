@@ -68,27 +68,37 @@ export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
       <header className="bg-surface-container-lowest shadow-sm sticky top-0 z-30">
         <div className="flex items-center w-full px-4 h-16 max-w-md mx-auto">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined">restaurant_menu</span>
+            <div className="w-11 h-11 rounded-xl bg-white border border-outline-variant/60 p-0.5 overflow-hidden shrink-0">
+              <img
+                src={info?.logoUrl || '/logo.jpg'}
+                alt={info?.name ?? 'Mogal Mangalam'}
+                className="w-full h-full object-contain rounded-lg"
+              />
             </div>
-            <span className="font-display text-lg font-bold text-on-surface tracking-tight">
-              {info?.name ?? 'Dine-In Menu'}
-            </span>
+            <div>
+              <span className="font-display text-lg font-bold text-on-surface tracking-tight block leading-tight">
+                {info?.name ?? 'Mogal Mangalam'}
+              </span>
+              <span className="text-[11px] font-medium text-on-surface-variant">
+                Table Dine-In Menu
+              </span>
+            </div>
           </div>
         </div>
       </header>
 
       <main className="flex-1 flex flex-col justify-center px-4 py-8 max-w-md w-full mx-auto">
         <div className="bg-surface-container-lowest rounded-2xl p-6 shadow-sm border border-outline-variant">
-          <div className="mb-6">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-xs font-semibold mb-3">
-              <span className="material-symbols-outlined text-[16px]">
-                qr_code_scanner
-              </span>
-              <span>Customer Table Check-In</span>
+          <div className="mb-6 text-center space-y-3">
+            <div className="w-24 h-24 mx-auto rounded-2xl bg-white p-1.5 border border-outline-variant/60 shadow-sm overflow-hidden">
+              <img
+                src={info?.logoUrl || '/logo.jpg'}
+                alt={info?.name ?? 'Mogal Mangalam'}
+                className="w-full h-full object-contain rounded-xl"
+              />
             </div>
             <h1 className="font-display text-2xl font-bold text-on-surface">
-              Welcome{info?.name ? ` to ${info.name}` : ''}
+              Welcome to {info?.name ?? 'Mogal Mangalam'}
             </h1>
           </div>
 

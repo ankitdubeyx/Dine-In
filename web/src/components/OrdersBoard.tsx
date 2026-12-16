@@ -237,12 +237,16 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
         <header className="sticky top-0 z-40 w-full bg-[#25211e] border-b border-[#3d3530] shadow-md no-print">
           <div className="max-w-7xl mx-auto px-4 md:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#cb4914]/20 text-[#ffb59c] flex items-center justify-center">
-                <span className="material-symbols-outlined">soup_kitchen</span>
+              <div className="w-10 h-10 rounded-xl bg-white p-0.5 overflow-hidden flex items-center justify-center shrink-0">
+                <img
+                  src="/logo.jpg"
+                  alt="Mogal Mangalam"
+                  className="w-full h-full object-contain rounded-lg"
+                />
               </div>
               <div>
                 <p className="font-display text-base font-bold text-[#f7efeb] leading-tight">
-                  Kitchen Display System
+                  Mogal Mangalam • Kitchen Display
                 </p>
                 <p className="text-xs text-[#c9b8b0]">
                   {staff ? staff.name : 'Loading...'}

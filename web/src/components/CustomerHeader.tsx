@@ -37,9 +37,13 @@ export function CustomerHeader({
             <Link
               href={base}
               aria-label="Menu"
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary-fixed text-primary shrink-0"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-outline-variant/60 p-0.5 overflow-hidden shrink-0"
             >
-              <span className="material-symbols-outlined">restaurant_menu</span>
+              <img
+                src="/logo.jpg"
+                alt="Mogal Mangalam"
+                className="w-full h-full object-contain rounded-lg"
+              />
             </Link>
           )}
           <div className="min-w-0">

@@ -31,17 +31,19 @@ export default function HomePage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-background">
       <div className="w-full max-w-lg bg-surface-container-lowest rounded-2xl p-8 border border-outline-variant shadow-sm space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-primary-fixed text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[32px]">
-              restaurant_menu
-            </span>
+        <div className="text-center space-y-2.5">
+          <div className="w-24 h-24 mx-auto rounded-2xl bg-white p-1.5 border border-outline-variant/70 shadow-sm overflow-hidden">
+            <img
+              src="/logo.jpg"
+              alt="Mogal Mangalam"
+              className="w-full h-full object-contain rounded-xl"
+            />
           </div>
           <h1 className="font-display text-2xl font-bold text-on-surface">
-            Dine-In QR Ordering
+            Mogal Mangalam
           </h1>
           <p className="text-sm text-on-surface-variant">
-            Choose your portal to continue
+            Dine-In QR Ordering • Choose your portal
           </p>
         </div>
 
