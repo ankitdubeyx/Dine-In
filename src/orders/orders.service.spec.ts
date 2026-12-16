@@ -117,7 +117,7 @@ describe('OrdersService', () => {
       restaurant: {
         findUniqueOrThrow: jest.fn().mockResolvedValue({
           id: 'rest-1',
-          name: 'Spice Garden',
+          name: 'Mogal Mangalam',
           isOpen: true,
           acceptingOrders: true,
           settings: { defaultGstRate: 5 },
@@ -332,7 +332,7 @@ describe('OrdersService', () => {
   it('allows 24x7 customer ordering regardless of timings unless admin pauses/closes', async () => {
     prismaMock.restaurant.findUniqueOrThrow.mockResolvedValue({
       id: 'rest-1',
-      name: 'Spice Garden',
+      name: 'Mogal Mangalam',
       isOpen: true,
       acceptingOrders: true,
       settings: {
@@ -352,7 +352,7 @@ describe('OrdersService', () => {
 
     prismaMock.restaurant.findUniqueOrThrow.mockResolvedValue({
       id: 'rest-1',
-      name: 'Spice Garden',
+      name: 'Mogal Mangalam',
       isOpen: true,
       acceptingOrders: false,
       settings: { defaultGstRate: 5 },

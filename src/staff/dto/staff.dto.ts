@@ -18,7 +18,7 @@ export class CreateStaffDto {
   @MaxLength(120)
   name!: string;
 
-  @ApiPropertyOptional({ example: 'rohan@spicegarden.in' })
+  @ApiPropertyOptional({ example: 'rohan@mogalmangalam.in' })
   @IsOptional()
   @IsEmail()
   email?: string;
@@ -48,7 +48,7 @@ export class UpdateStaffDto {
   @MaxLength(120)
   name?: string;
 
-  @ApiPropertyOptional({ example: 'rohan@spicegarden.in', nullable: true })
+  @ApiPropertyOptional({ example: 'rohan@mogalmangalam.in', nullable: true })
   @IsOptional()
   @IsEmail()
   email?: string | null;

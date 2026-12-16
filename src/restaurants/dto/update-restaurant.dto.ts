@@ -146,7 +146,7 @@ export class RestaurantSettingsDto {
 }
 
 export class UpdateRestaurantDto {
-  @ApiPropertyOptional({ example: 'Spice Garden Kitchen' })
+  @ApiPropertyOptional({ example: 'Mogal Mangalam' })
   @IsOptional()
   @IsString()
   @MaxLength(150)

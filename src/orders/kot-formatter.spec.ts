@@ -3,7 +3,7 @@ import { formatOrderKot } from './kot-formatter';
 describe('formatOrderKot', () => {
   it('renders thermal KOT with variants, addons, spice level, and omits voided lines', () => {
     const text = formatOrderKot({
-      restaurantName: 'Spice Garden',
+      restaurantName: 'Mogal Mangalam',
       tableLabel: 'T1 + T2',
       roundNumber: 2,
       placedBy: 'customer',
@@ -31,7 +31,7 @@ describe('formatOrderKot', () => {
       ],
     });
 
-    expect(text).toContain('SPICE GARDEN');
+    expect(text).toContain('MOGAL MANGALAM');
     expect(text).toContain('Table : T1 + T2');
     expect(text).toContain('Round : #2 (CUSTOMER)');
     expect(text).toContain('2x Paneer Tikka (Full)');

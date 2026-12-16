@@ -13,7 +13,7 @@ interface CustomerCheckInViewProps {
 
 export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
   const router = useRouter();
-  const slug = initialSlug.trim() || 'spice-garden';
+  const slug = initialSlug.trim() || 'mogal-mangalam';
 
   const [info, setInfo] = useState<RestaurantPublicInfo | null>(null);
   const [tableNumber, setTableNumber] = useState('');

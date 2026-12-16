@@ -4,7 +4,7 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-va
 export class LoginDto {
   @ApiProperty({
     description: 'Staff email address or Indian mobile number (10-digit or +91 E.164)',
-    example: 'owner@spicegarden.in',
+    example: 'owner@mogalmangalam.in',
   })
   @IsString()
   @IsNotEmpty()
@@ -23,7 +23,7 @@ export class LoginDto {
 
   @ApiPropertyOptional({
     description: 'Optional restaurant slug (required only if multiple restaurants share the identifier)',
-    example: 'spice-garden',
+    example: 'mogal-mangalam',
   })
   @IsOptional()
   @IsString()

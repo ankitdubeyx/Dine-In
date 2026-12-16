@@ -2,7 +2,7 @@ import { CustomerCheckInView } from '@/components/CustomerCheckInView';
 
 export default function CustomerLoginPage() {
   const defaultSlug =
-    process.env.NEXT_PUBLIC_DEFAULT_RESTAURANT_SLUG || 'spice-garden';
+    process.env.NEXT_PUBLIC_DEFAULT_RESTAURANT_SLUG || 'mogal-mangalam';
 
   return <CustomerCheckInView initialSlug={defaultSlug} />;
 }

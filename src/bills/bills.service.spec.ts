@@ -80,7 +80,7 @@ describe('BillsService', () => {
       restaurant: {
         findUniqueOrThrow: jest.fn().mockResolvedValue({
           id: 'rest-1',
-          name: 'Spice Garden',
+          name: 'Mogal Mangalam',
           address: 'MG Road',
           gstin: '29ABCDE1234F1Z5',
           fssaiNumber: '11223344556677',
@@ -224,7 +224,7 @@ describe('BillsService', () => {
         totalPaise: 0,
         payments: [],
         restaurant: {
-          name: 'Spice Garden',
+          name: 'Mogal Mangalam',
           address: 'MG Road',
           gstin: '29ABCDE1234F1Z5',
           fssaiNumber: '11223344556677',
@@ -260,7 +260,7 @@ describe('BillsService', () => {
 
     await expect(
       service.deleteTransactionByOwner('rest-1', 'bill-1', {
-        ownerIdentifier: 'wrong@spicegarden.in',
+        ownerIdentifier: 'wrong@mogalmangalam.in',
         password: 'bad',
       }),
     ).rejects.toThrow(UnauthorizedException);
@@ -282,8 +282,8 @@ describe('BillsService', () => {
     });
 
     const result = await service.deleteTransactionByOwner('rest-1', 'bill-1', {
-      ownerIdentifier: 'owner@spicegarden.in',
-      password: 'SpiceGarden@2026',
+      ownerIdentifier: 'owner@mogalmangalam.in',
+      password: 'MogalMangalam@2026',
     });
 
     expect(result).toEqual({
@@ -301,8 +301,8 @@ describe('BillsService', () => {
 
   it('hard resets all restaurant transactions when owner credentials verify', async () => {
     const result = await service.hardResetTransactionsByOwner('rest-1', {
-      ownerIdentifier: 'owner@spicegarden.in',
-      password: 'SpiceGarden@2026',
+      ownerIdentifier: 'owner@mogalmangalam.in',
+      password: 'MogalMangalam@2026',
     });
 
     expect(result).toEqual({

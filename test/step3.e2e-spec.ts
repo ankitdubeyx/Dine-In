@@ -28,8 +28,8 @@ describe('Step 3: Sessions, Ordering, KOT, and Realtime (e2e)', () => {
 
   const restaurant = {
     id: restaurantId,
-    name: 'Spice Garden',
-    slug: 'spice-garden',
+    name: 'Mogal Mangalam',
+    slug: 'mogal-mangalam',
     address: '12 MG Road',
     gstin: null,
     fssaiNumber: '11223344556677',
@@ -120,7 +120,7 @@ describe('Step 3: Sessions, Ordering, KOT, and Realtime (e2e)', () => {
     auditLog: { create: jest.fn().mockResolvedValue({ id: 'audit-1' }) },
     restaurant: {
       findUnique: jest.fn(async ({ where }: { where: { id?: string; slug?: string } }) => {
-        if (where.id === restaurantId || where.slug === 'spice-garden') {
+        if (where.id === restaurantId || where.slug === 'mogal-mangalam') {
           return restaurant;
         }
         return null;
@@ -303,7 +303,7 @@ describe('Step 3: Sessions, Ordering, KOT, and Realtime (e2e)', () => {
       id: 'owner-1',
       restaurantId,
       name: 'Owner',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.owner,
@@ -314,7 +314,7 @@ describe('Step 3: Sessions, Ordering, KOT, and Realtime (e2e)', () => {
       id: 'kitchen-1',
       restaurantId,
       name: 'Chef',
-      email: 'kitchen@spicegarden.in',
+      email: 'kitchen@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.kitchen,
@@ -352,8 +352,8 @@ describe('Step 3: Sessions, Ordering, KOT, and Realtime (e2e)', () => {
       return res.body.accessToken as string;
     };
 
-    ownerToken = await login('owner@spicegarden.in');
-    kitchenToken = await login('kitchen@spicegarden.in');
+    ownerToken = await login('owner@mogalmangalam.in');
+    kitchenToken = await login('kitchen@mogalmangalam.in');
   });
 
   afterAll(async () => {
@@ -363,7 +363,7 @@ describe('Step 3: Sessions, Ordering, KOT, and Realtime (e2e)', () => {
   it('runs scan -> idempotent order -> accept -> preparing -> served -> KOT -> move -> force close', async () => {
     // 1. Scan QR
     const scanRes = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/t/qr-t1-secret-token')
+      .get('/api/v1/r/mogal-mangalam/t/qr-t1-secret-token')
       .expect(200);
 
     const sessionId = scanRes.body.session.id as string;

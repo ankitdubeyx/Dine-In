@@ -257,7 +257,7 @@ export function StaffRoleLoginForm({
               type="text"
               value={restaurantSlug}
               onChange={(e) => setRestaurantSlug(e.target.value)}
-              placeholder="e.g. spice-garden"
+              placeholder="e.g. mogal-mangalam"
               className={`w-full h-11 px-3.5 rounded-lg border text-sm focus:outline-none focus:ring-2 ${theme.inputClass}`}
             />
           </div>

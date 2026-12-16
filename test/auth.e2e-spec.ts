@@ -182,7 +182,7 @@ describe('Auth & Health HTTP Flow (e2e)', () => {
       id: staffId,
       restaurantId,
       name: 'Priya Nair',
-      email: 'manager@spicegarden.in',
+      email: 'manager@mogalmangalam.in',
       phone: '+919876543211',
       passwordHash: await pw.hash('ManagerPass123!'),
       role: StaffRole.manager,
@@ -242,7 +242,7 @@ describe('Auth & Health HTTP Flow (e2e)', () => {
   it('rejects malformed login payload via ValidationPipe', async () => {
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ identifier: 'manager@spicegarden.in', password: '123', extra: 1 })
+      .send({ identifier: 'manager@mogalmangalam.in', password: '123', extra: 1 })
       .expect(400);
   });
 
@@ -262,7 +262,7 @@ describe('Auth & Health HTTP Flow (e2e)', () => {
       .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200);
-    expect(meRes.body.email).toBe('manager@spicegarden.in');
+    expect(meRes.body.email).toBe('manager@mogalmangalam.in');
 
     const refreshRes = await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
@@ -288,7 +288,7 @@ describe('Auth & Health HTTP Flow (e2e)', () => {
     const secondLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({
-        identifier: 'manager@spicegarden.in',
+        identifier: 'manager@mogalmangalam.in',
         password: 'ManagerPass123!',
       })
       .expect(200);

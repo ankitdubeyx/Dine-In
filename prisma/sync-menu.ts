@@ -5,7 +5,7 @@ import { seedMenuForRestaurant } from './menu-seeder';
 const prisma = new PrismaClient();
 
 async function main(): Promise<void> {
-  const slug = process.env.SYNC_RESTAURANT_SLUG || 'spice-garden';
+  const slug = process.env.SYNC_RESTAURANT_SLUG || 'mogal-mangalam';
   const restaurant = await prisma.restaurant.findUnique({ where: { slug } });
   if (!restaurant) {
     throw new Error(`Restaurant '${slug}' not found. Run prisma db seed first.`);

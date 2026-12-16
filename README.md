@@ -23,7 +23,7 @@ Production REST API (NestJS + TypeScript + PostgreSQL + Redis) for a dine-in QR 
    ```bash
    docker-compose up --build
    ```
-3. Seed demo data (1 restaurant `spice-garden`, 10 tables `T1`–`T10`, veg/non-veg/egg menu with variants & addons, and `owner`/`manager`/`waiter`/`kitchen` accounts):
+3. Seed demo data (1 restaurant `mogal-mangalam`, 10 tables `T1`–`T10`, veg/non-veg/egg menu with variants & addons, and `owner`/`manager`/`waiter`/`kitchen` accounts):
    ```bash
    npx prisma db seed
    ```
@@ -81,7 +81,7 @@ cp .env.example .env.local
 npm install
 npm run dev
 ```
-Runs on `http://localhost:3001` (already included in default `CORS_ORIGINS` in `.env.example` and `docker-compose.yml`). Configure `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:3000/api/v1`) and `NEXT_PUBLIC_DEFAULT_RESTAURANT_SLUG` (default `spice-garden`).
+Runs on `http://localhost:3001` (already included in default `CORS_ORIGINS` in `.env.example` and `docker-compose.yml`). Configure `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:3000/api/v1`) and `NEXT_PUBLIC_DEFAULT_RESTAURANT_SLUG` (default `mogal-mangalam`).
 
 ### Key Routes
 - **Customer:** `/customer/login` (guest table check-in) or `/r/:slug` (restaurant-specific table entry), `/r/:slug/t/:qrToken` (menu & customize), `/r/:slug/t/:qrToken/cart`, `/r/:slug/t/:qrToken/orders` (live SSE), `/r/:slug/t/:qrToken/bill` (GST breakdown, WhatsApp/PDF, review CTA), `/r/:slug/t/:qrToken/review`.

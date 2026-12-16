@@ -11,7 +11,7 @@ import type { StaffProfile, TableRecord } from '@/lib/types';
 export default function AdminTablesQrPage() {
   const router = useRouter();
   const [staff, setStaff] = useState<StaffProfile | null>(null);
-  const [slug, setSlug] = useState('spice-garden');
+  const [slug, setSlug] = useState('mogal-mangalam');
   const [tables, setTables] = useState<TableRecord[]>([]);
   const [qrPreviews, setQrPreviews] = useState<Record<string, string>>({});
   const [universalQr, setUniversalQr] = useState<string>('');

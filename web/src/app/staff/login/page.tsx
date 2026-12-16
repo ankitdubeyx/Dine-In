@@ -10,7 +10,7 @@ export default function StaffLoginPage() {
       title="Staff Login"
       subtitle="Sign in with your email or Indian mobile number to manage tables and orders."
       icon="badge"
-      identifierPlaceholder="waiter@spicegarden.in or 9876543212"
+      identifierPlaceholder="waiter@mogalmangalam.in or 9876543212"
       submitLabel="Sign In"
       allowedRoles={['owner', 'manager', 'waiter', 'kitchen']}
       wrongRoleMessage="Account role is not permitted here."

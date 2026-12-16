@@ -594,7 +594,7 @@ export default function AdminReportsPage() {
                   required
                   value={ownerIdentifier}
                   onChange={(e) => setOwnerIdentifier(e.target.value)}
-                  placeholder="owner@spicegarden.in"
+                  placeholder="owner@mogalmangalam.in"
                   className="w-full h-11 px-3.5 rounded-lg border border-outline-variant text-sm"
                 />
               </div>

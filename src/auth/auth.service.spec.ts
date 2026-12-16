@@ -43,7 +43,7 @@ describe('AuthService', () => {
       id: '11111111-1111-1111-1111-111111111111',
       restaurantId: '22222222-2222-2222-2222-222222222222',
       name: 'Aarav Sharma',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: '+919876543210',
       passwordHash: hash,
       role: StaffRole.owner,
@@ -98,7 +98,7 @@ describe('AuthService', () => {
     prismaMock.staffUser.findMany.mockResolvedValue([staffRecord]);
 
     const res = await authService.login({
-      identifier: 'OWNER@spicegarden.in',
+      identifier: 'OWNER@mogalmangalam.in',
       password: 'CorrectPass123!',
     });
 
@@ -128,7 +128,7 @@ describe('AuthService', () => {
 
     await expect(
       authService.login({
-        identifier: 'owner@spicegarden.in',
+        identifier: 'owner@mogalmangalam.in',
         password: 'WrongPassword!',
       }),
     ).rejects.toThrow(UnauthorizedException);
@@ -142,7 +142,7 @@ describe('AuthService', () => {
 
     await expect(
       authService.login({
-        identifier: 'owner@spicegarden.in',
+        identifier: 'owner@mogalmangalam.in',
         password: 'CorrectPass123!',
       }),
     ).rejects.toThrow(BadRequestException);
@@ -151,7 +151,7 @@ describe('AuthService', () => {
   it('rotates valid refresh token and revokes the previous token', async () => {
     prismaMock.staffUser.findMany.mockResolvedValue([staffRecord]);
     const loginRes = await authService.login({
-      identifier: 'owner@spicegarden.in',
+      identifier: 'owner@mogalmangalam.in',
       password: 'CorrectPass123!',
     });
 
@@ -185,7 +185,7 @@ describe('AuthService', () => {
   it('detects refresh token reuse and revokes the entire token family', async () => {
     prismaMock.staffUser.findMany.mockResolvedValue([staffRecord]);
     const loginRes = await authService.login({
-      identifier: 'owner@spicegarden.in',
+      identifier: 'owner@mogalmangalam.in',
       password: 'CorrectPass123!',
     });
 

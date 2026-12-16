@@ -84,7 +84,7 @@ describe('WhatsappService', () => {
         invoiceNumber: null,
         tableLabel: 'T1',
         total: 420,
-        restaurant: { name: 'Spice Garden' },
+        restaurant: { name: 'Mogal Mangalam' },
         items: [{ itemName: 'Paneer Tikka' }],
       }),
       buildSignedPdfUrl: jest

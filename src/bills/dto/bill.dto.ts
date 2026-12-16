@@ -93,7 +93,7 @@ export class ListBillsQueryDto {
 export class OwnerCredentialsDto {
   @ApiProperty({
     description: 'Owner email or mobile number for re-verification',
-    example: 'owner@spicegarden.in',
+    example: 'owner@mogalmangalam.in',
   })
   @IsString()
   @IsNotEmpty()
@@ -102,7 +102,7 @@ export class OwnerCredentialsDto {
 
   @ApiProperty({
     description: 'Owner account password',
-    example: 'SpiceGarden@2026',
+    example: 'MogalMangalam@2026',
   })
   @IsString()
   @IsNotEmpty()

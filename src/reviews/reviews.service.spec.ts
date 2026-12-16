@@ -38,7 +38,7 @@ describe('ReviewsService', () => {
       order: { findMany: jest.fn().mockResolvedValue([]) },
       restaurant: {
         findUniqueOrThrow: jest.fn().mockResolvedValue({
-          settings: { googleReviewUrl: 'https://g.page/r/spice-garden/review' },
+          settings: { googleReviewUrl: 'https://g.page/r/mogal-mangalam/review' },
         }),
       },
     };
@@ -69,12 +69,12 @@ describe('ReviewsService', () => {
       rating: 1,
       comment: 'Too salty',
     });
-    expect(low.googleReviewUrl).toBe('https://g.page/r/spice-garden/review');
+    expect(low.googleReviewUrl).toBe('https://g.page/r/mogal-mangalam/review');
 
     const high = await service.submitReview(baseSession, {
       rating: 5,
       comment: 'Loved it',
     });
-    expect(high.googleReviewUrl).toBe('https://g.page/r/spice-garden/review');
+    expect(high.googleReviewUrl).toBe('https://g.page/r/mogal-mangalam/review');
   });
 });

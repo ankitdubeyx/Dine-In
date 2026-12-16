@@ -4,7 +4,7 @@ describe('BillPdfService', () => {
   it('renders a valid PDF tax invoice buffer', async () => {
     const service = new BillPdfService();
     const pdf = await service.generate({
-      restaurantName: 'Spice Garden',
+      restaurantName: 'Mogal Mangalam',
       address: '12 MG Road, Bengaluru',
       gstin: '29ABCDE1234F1Z5',
       fssaiNumber: '11223344556677',

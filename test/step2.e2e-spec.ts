@@ -18,8 +18,8 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
   const restaurantId = '10000000-0000-0000-0000-000000000001';
   const restaurant = {
     id: restaurantId,
-    name: 'Spice Garden',
-    slug: 'spice-garden',
+    name: 'Mogal Mangalam',
+    slug: 'mogal-mangalam',
     address: '12 MG Road, Bengaluru',
     gstin: '29ABCDE1234F1Z5',
     fssaiNumber: '11223344556677',
@@ -348,7 +348,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       id: ownerId,
       restaurantId,
       name: 'Owner',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: '+919876543210',
       passwordHash: hash,
       role: StaffRole.owner,
@@ -362,7 +362,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       id: waiterId,
       restaurantId,
       name: 'Waiter',
-      email: 'waiter@spicegarden.in',
+      email: 'waiter@mogalmangalam.in',
       phone: '+919876543211',
       passwordHash: hash,
       role: StaffRole.waiter,
@@ -376,7 +376,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       id: kitchenId,
       restaurantId,
       name: 'Chef',
-      email: 'kitchen@spicegarden.in',
+      email: 'kitchen@mogalmangalam.in',
       phone: '+919876543212',
       passwordHash: hash,
       role: StaffRole.kitchen,
@@ -417,9 +417,9 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       return res.body.accessToken as string;
     };
 
-    ownerToken = await login('owner@spicegarden.in');
-    waiterToken = await login('waiter@spicegarden.in');
-    kitchenToken = await login('kitchen@spicegarden.in');
+    ownerToken = await login('owner@mogalmangalam.in');
+    waiterToken = await login('waiter@mogalmangalam.in');
+    kitchenToken = await login('kitchen@mogalmangalam.in');
   });
 
   afterAll(async () => {
@@ -428,7 +428,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
 
   it('exposes public restaurant info and enforces RBAC on restaurant updates', async () => {
     const pub = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/info')
+      .get('/api/v1/r/mogal-mangalam/info')
       .expect(200);
     expect(pub.body.fssaiNumber).toBe('11223344556677');
 
@@ -479,7 +479,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       .expect(201);
 
     expect(t1.body.qrToken.length).toBeGreaterThanOrEqual(24);
-    expect(t1.body.qrUrl).toContain('/r/spice-garden/t/');
+    expect(t1.body.qrUrl).toContain('/r/mogal-mangalam/t/');
 
     const pngRes = await request(app.getHttpServer())
       .get(`/api/v1/tables/${t1.body.id}/qr?format=png`)
@@ -524,7 +524,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       .expect(201);
 
     const menuBefore = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/menu')
+      .get('/api/v1/r/mogal-mangalam/menu')
       .expect(200);
     expect(menuBefore.body.categories).toHaveLength(1);
     expect(menuBefore.body.categories[0].items[0].name).toBe('Masala Papad');
@@ -537,7 +537,7 @@ describe('Step 2: Restaurant, Staff, Tables, QR, and Menu (e2e)', () => {
       .expect(200);
 
     const menuAfter = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/menu')
+      .get('/api/v1/r/mogal-mangalam/menu')
       .expect(200);
     expect(menuAfter.body.categories).toHaveLength(0);
   });

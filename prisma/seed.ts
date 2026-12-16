@@ -16,14 +16,14 @@ async function hashPassword(plain: string): Promise<string> {
 
 async function main(): Promise<void> {
   const restaurant = await prisma.restaurant.upsert({
-    where: { slug: 'spice-garden' },
+    where: { slug: 'mogal-mangalam' },
     update: {
       name: 'Mogal Mangalam',
       logoUrl: '/logo.jpg',
     },
     create: {
       name: 'Mogal Mangalam',
-      slug: 'spice-garden',
+      slug: 'mogal-mangalam',
       address: '12 MG Road, Indiranagar, Bengaluru, Karnataka 560038',
       gstin: '29ABCDE1234F1Z5',
       fssaiNumber: '11223344556677',
@@ -53,7 +53,7 @@ async function main(): Promise<void> {
           cancellationNote:
             'Orders once accepted by the kitchen cannot be cancelled. Counter staff can assist with billing queries before payment.',
           grievanceContactName: 'Mogal Mangalam Grievance Officer',
-          grievanceContactEmail: 'privacy@spicegarden.in',
+          grievanceContactEmail: 'privacy@mogalmangalam.in',
           grievanceContactPhone: '+919876543210',
         },
       },
@@ -61,31 +61,31 @@ async function main(): Promise<void> {
   });
 
   // 1. Staff accounts (owner, manager, waiter, kitchen)
-  const defaultPassword = process.env.SEED_STAFF_PASSWORD || 'SpiceGarden@2026';
+  const defaultPassword = process.env.SEED_STAFF_PASSWORD || 'MogalMangalam@2026';
   const passwordHash = await hashPassword(defaultPassword);
 
   const staffSeeds = [
     {
       name: 'Aarav Sharma (Owner)',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: '+919876543210',
       role: StaffRole.owner,
     },
     {
       name: 'Priya Nair (Manager)',
-      email: 'manager@spicegarden.in',
+      email: 'manager@mogalmangalam.in',
       phone: '+919876543211',
       role: StaffRole.manager,
     },
     {
       name: 'Rohan Verma (Waiter)',
-      email: 'waiter@spicegarden.in',
+      email: 'waiter@mogalmangalam.in',
       phone: '+919876543212',
       role: StaffRole.waiter,
     },
     {
       name: 'Chef Vikram (Kitchen)',
-      email: 'kitchen@spicegarden.in',
+      email: 'kitchen@mogalmangalam.in',
       phone: '+919876543213',
       role: StaffRole.kitchen,
     },
@@ -145,7 +145,7 @@ async function main(): Promise<void> {
   }
   console.log('Staff login password (dev):', defaultPassword);
   console.log(
-    'Staff accounts: owner@spicegarden.in, manager@spicegarden.in, waiter@spicegarden.in, kitchen@spicegarden.in',
+    'Staff accounts: owner@mogalmangalam.in, manager@mogalmangalam.in, waiter@mogalmangalam.in, kitchen@mogalmangalam.in',
   );
 }
 

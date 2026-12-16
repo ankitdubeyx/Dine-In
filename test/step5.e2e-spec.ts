@@ -27,8 +27,8 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
 
   const restaurant = {
     id: restaurantId,
-    name: 'Spice Garden',
-    slug: 'spice-garden',
+    name: 'Mogal Mangalam',
+    slug: 'mogal-mangalam',
     address: '12 MG Road',
     gstin: '29ABCDE1234F1Z5',
     fssaiNumber: '11223344556677',
@@ -37,7 +37,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
     settings: {
       defaultGstRate: 5,
       pricesIncludeTax: false,
-      googleReviewUrl: 'https://g.page/r/spice-garden/review',
+      googleReviewUrl: 'https://g.page/r/mogal-mangalam/review',
       dpdp: { retentionDays: 90 },
     },
     isOpen: true,
@@ -107,7 +107,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
     auditLog: { create: jest.fn().mockResolvedValue({ id: 'audit-1' }) },
     restaurant: {
       findUnique: jest.fn(async ({ where }: { where: { id?: string; slug?: string } }) => {
-        if (where.id === restaurantId || where.slug === 'spice-garden') {
+        if (where.id === restaurantId || where.slug === 'mogal-mangalam') {
           return restaurant;
         }
         return null;
@@ -372,7 +372,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
       id: 'owner-1',
       restaurantId,
       name: 'Owner',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.owner,
@@ -404,7 +404,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
 
     const loginRes = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ identifier: 'owner@spicegarden.in', password: 'Password123!' })
+      .send({ identifier: 'owner@mogalmangalam.in', password: 'Password123!' })
       .expect(200);
     ownerToken = loginRes.body.accessToken as string;
   });
@@ -415,7 +415,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
 
   it('runs phone consent -> pre-payment WhatsApp bill -> webhook -> pay -> review -> reports -> DPDP erasure', async () => {
     const scan = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/t/qr-step5-token')
+      .get('/api/v1/r/mogal-mangalam/t/qr-step5-token')
       .expect(200);
     const sessionId = scan.body.session.id as string;
     const sessionToken = scan.body.session.sessionToken as string;
@@ -522,7 +522,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
       })
       .expect(201);
     expect(revRes.body.googleReviewUrl).toBe(
-      'https://g.page/r/spice-garden/review',
+      'https://g.page/r/mogal-mangalam/review',
     );
 
     // Owner replies & public reviews list shows reply
@@ -533,7 +533,7 @@ describe('Step 5: WhatsApp, Verified Reviews, Reports & DPDP Privacy (e2e)', () 
       .expect(200);
 
     const pubReviews = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/reviews')
+      .get('/api/v1/r/mogal-mangalam/reviews')
       .expect(200);
     expect(pubReviews.body.averageRating).toBe(2);
 

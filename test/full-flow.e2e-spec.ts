@@ -30,8 +30,8 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
 
   const restaurant = {
     id: restaurantId,
-    name: 'Spice Garden Kitchen',
-    slug: 'spice-garden',
+    name: 'Mogal Mangalam',
+    slug: 'mogal-mangalam',
     address: '12 MG Road, Bengaluru',
     gstin: '29ABCDE1234F1Z5',
     fssaiNumber: '11223344556677',
@@ -44,7 +44,7 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
       serviceChargePercent: 0,
       sessionOpenMode: 'first_scan_pending',
       rotateTokenOnClose: true,
-      googleReviewUrl: 'https://g.page/r/spice-garden/review',
+      googleReviewUrl: 'https://g.page/r/mogal-mangalam/review',
     },
     isOpen: true,
     acceptingOrders: true,
@@ -137,7 +137,7 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
     auditLog: { create: jest.fn().mockResolvedValue({ id: 'audit-1' }) },
     restaurant: {
       findUnique: jest.fn(async ({ where }: { where: { id?: string; slug?: string } }) =>
-        where.id === restaurantId || where.slug === 'spice-garden'
+        where.id === restaurantId || where.slug === 'mogal-mangalam'
           ? restaurant
           : null,
       ),
@@ -362,7 +362,7 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
       id: 'owner-1',
       restaurantId,
       name: 'Owner',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.owner,
@@ -373,7 +373,7 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
       id: 'waiter-1',
       restaurantId,
       name: 'Waiter',
-      email: 'waiter@spicegarden.in',
+      email: 'waiter@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.waiter,
@@ -384,7 +384,7 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
       id: 'kitchen-1',
       restaurantId,
       name: 'Chef',
-      email: 'kitchen@spicegarden.in',
+      email: 'kitchen@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.kitchen,
@@ -422,9 +422,9 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
       return res.body.accessToken as string;
     };
 
-    ownerToken = await login('owner@spicegarden.in');
-    waiterToken = await login('waiter@spicegarden.in');
-    kitchenToken = await login('kitchen@spicegarden.in');
+    ownerToken = await login('owner@mogalmangalam.in');
+    waiterToken = await login('waiter@mogalmangalam.in');
+    kitchenToken = await login('kitchen@mogalmangalam.in');
   });
 
   afterAll(async () => {
@@ -434,13 +434,13 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
   it('executes complete dine-in journey + enforces Redis rate limit (429)', async () => {
     // 1. Scan QR & browse menu
     const scan = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/t/qr-full-flow-token')
+      .get('/api/v1/r/mogal-mangalam/t/qr-full-flow-token')
       .expect(200);
     const sessionId = scan.body.session.id as string;
     const sessionToken = scan.body.session.sessionToken as string;
 
     const menu = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/menu')
+      .get('/api/v1/r/mogal-mangalam/menu')
       .expect(200);
     expect(menu.body.categories[0].items[0].name).toBe('Paneer Tikka');
 
@@ -515,7 +515,7 @@ describe('Full Dine-In Flow + Rate Limiting Integration (e2e)', () => {
       .send({ rating: 5, comment: 'Fantastic Paneer Tikka!' })
       .expect(201);
     expect(review.body.googleReviewUrl).toBe(
-      'https://g.page/r/spice-garden/review',
+      'https://g.page/r/mogal-mangalam/review',
     );
 
     // 7. Rate limit enforcement (wa_send limit = 3 per session/300s) -> 4th attempt returns 429

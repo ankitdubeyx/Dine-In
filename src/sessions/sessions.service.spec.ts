@@ -70,8 +70,8 @@ describe('SessionsService', () => {
   it('creates pending session on first scan when sessionOpenMode is first_scan_pending', async () => {
     prismaMock.restaurant.findUnique.mockResolvedValue({
       id: 'rest-1',
-      name: 'Spice Garden',
-      slug: 'spice-garden',
+      name: 'Mogal Mangalam',
+      slug: 'mogal-mangalam',
       logoUrl: null,
       fssaiNumber: '11223344556677',
       isOpen: true,
@@ -96,7 +96,7 @@ describe('SessionsService', () => {
       openedAt: new Date(),
     });
 
-    const res = await service.handleQrScan('spice-garden', 'qr-1');
+    const res = await service.handleQrScan('mogal-mangalam', 'qr-1');
     expect(res.session?.status).toBe(TableSessionStatus.pending);
     expect(res.session?.canOrder).toBe(true);
   });
@@ -104,8 +104,8 @@ describe('SessionsService', () => {
   it('does not create session on scan when sessionOpenMode is staff_only', async () => {
     prismaMock.restaurant.findUnique.mockResolvedValue({
       id: 'rest-1',
-      name: 'Spice Garden',
-      slug: 'spice-garden',
+      name: 'Mogal Mangalam',
+      slug: 'mogal-mangalam',
       logoUrl: null,
       fssaiNumber: null,
       isOpen: true,
@@ -120,7 +120,7 @@ describe('SessionsService', () => {
       currentSessionId: null,
     });
 
-    const res = await service.handleQrScan('spice-garden', 'qr-1');
+    const res = await service.handleQrScan('mogal-mangalam', 'qr-1');
     expect(res.session).toBeNull();
     expect(prismaMock.tableSession.create).not.toHaveBeenCalled();
   });
@@ -198,8 +198,8 @@ describe('SessionsService', () => {
   it('resolves table number (e.g. 4 or T4) to its active QR token', async () => {
     prismaMock.restaurant.findUnique.mockResolvedValue({
       id: 'rest-1',
-      slug: 'spice-garden',
-      name: 'Spice Garden',
+      slug: 'mogal-mangalam',
+      name: 'Mogal Mangalam',
     });
     prismaMock.table.findFirst.mockResolvedValue({
       id: 't-4',
@@ -208,7 +208,7 @@ describe('SessionsService', () => {
       qrToken: 'secret-t4-token',
     });
 
-    const res = await service.resolveTableByNumber('spice-garden', '4');
+    const res = await service.resolveTableByNumber('mogal-mangalam', '4');
     expect(res.tableNumber).toBe('T4');
     expect(res.qrToken).toBe('secret-t4-token');
   });

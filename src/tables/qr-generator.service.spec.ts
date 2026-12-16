@@ -10,7 +10,7 @@ describe('QrGeneratorService', () => {
 
   it('generates a valid single-table PDF buffer', async () => {
     const pdf = await service.toSingleTablePdf({
-      restaurantName: 'Spice Garden',
+      restaurantName: 'Mogal Mangalam',
       tableNumber: 'T1',
       tableName: 'Window',
       qrUrl: 'https://example.com/r/spice/t/abc123',
@@ -21,7 +21,7 @@ describe('QrGeneratorService', () => {
 
   it('generates a multi-page printable QR sheet PDF for 7 tables', async () => {
     const cards = Array.from({ length: 7 }, (_, i) => ({
-      restaurantName: 'Spice Garden',
+      restaurantName: 'Mogal Mangalam',
       tableNumber: `T${i + 1}`,
       tableName: null,
       qrUrl: `https://example.com/r/spice/t/tok-${i + 1}`,

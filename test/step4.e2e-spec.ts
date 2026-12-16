@@ -33,8 +33,8 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
 
   const restaurant = {
     id: restaurantId,
-    name: 'Spice Garden',
-    slug: 'spice-garden',
+    name: 'Mogal Mangalam',
+    slug: 'mogal-mangalam',
     address: '12 MG Road, Bengaluru',
     gstin: '29ABCDE1234F1Z5',
     fssaiNumber: '11223344556677',
@@ -165,7 +165,7 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
     },
     restaurant: {
       findUnique: jest.fn(async ({ where }: { where: { id?: string; slug?: string } }) => {
-        if (where.id === restaurantId || where.slug === 'spice-garden') {
+        if (where.id === restaurantId || where.slug === 'mogal-mangalam') {
           return restaurant;
         }
         return null;
@@ -405,7 +405,7 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
       id: 'owner-1',
       restaurantId,
       name: 'Owner',
-      email: 'owner@spicegarden.in',
+      email: 'owner@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.owner,
@@ -416,7 +416,7 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
       id: 'manager-1',
       restaurantId,
       name: 'Manager',
-      email: 'manager@spicegarden.in',
+      email: 'manager@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.manager,
@@ -427,7 +427,7 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
       id: 'waiter-1',
       restaurantId,
       name: 'Waiter',
-      email: 'waiter@spicegarden.in',
+      email: 'waiter@mogalmangalam.in',
       phone: null,
       passwordHash: hash,
       role: StaffRole.waiter,
@@ -467,9 +467,9 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
       return res.body.accessToken as string;
     };
 
-    ownerToken = await login('owner@spicegarden.in');
-    managerToken = await login('manager@spicegarden.in');
-    waiterToken = await login('waiter@spicegarden.in');
+    ownerToken = await login('owner@mogalmangalam.in');
+    managerToken = await login('manager@mogalmangalam.in');
+    waiterToken = await login('waiter@mogalmangalam.in');
   });
 
   afterAll(async () => {
@@ -479,7 +479,7 @@ describe('Step 4: Billing, GST, Invoice Numbering, PDF, Payments & Audit (e2e)',
   it('runs order -> request-bill -> owner discount -> void item -> mark-paid -> FY invoice -> PDF -> audit logs', async () => {
     // Scan QR
     const scan = await request(app.getHttpServer())
-      .get('/api/v1/r/spice-garden/t/qr-t1-token')
+      .get('/api/v1/r/mogal-mangalam/t/qr-t1-token')
       .expect(200);
     const sessionId = scan.body.session.id as string;
     const sessionToken = scan.body.session.sessionToken as string;

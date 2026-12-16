@@ -35,8 +35,8 @@ describe('MenuService', () => {
   it('filters public menu by IST time windows and hides empty categories', async () => {
     prismaMock.restaurant.findUnique.mockResolvedValue({
       id: 'rest-1',
-      name: 'Spice Garden',
-      slug: 'spice-garden',
+      name: 'Mogal Mangalam',
+      slug: 'mogal-mangalam',
       isOpen: true,
       acceptingOrders: true,
     });
@@ -119,7 +119,7 @@ describe('MenuService', () => {
       },
     ]);
 
-    const res = await service.getPublicMenuBySlug('spice-garden', ist1230);
+    const res = await service.getPublicMenuBySlug('mogal-mangalam', ist1230);
 
     expect(res.categories).toHaveLength(1);
     expect(res.categories[0].name).toBe('Mains');
