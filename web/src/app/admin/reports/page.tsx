@@ -20,6 +20,7 @@ export default function AdminReportsPage() {
   const [summary, setSummary] = useState<ReportSummaryResponse | null>(null);
   const [topItems, setTopItems] = useState<TopItemRow[]>([]);
   const [menu, setMenu] = useState<MenuCategory[]>([]);
+  const [stockSearch, setStockSearch] = useState('');
   const [bills, setBills] = useState<BillListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -405,9 +406,39 @@ export default function AdminReportsPage() {
             <h2 className="font-display text-base font-bold text-on-surface">
               Instant Out-of-Stock Toggles
             </h2>
+            <div className="relative">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+                search
+              </span>
+              <input
+                type="search"
+                value={stockSearch}
+                onChange={(e) => setStockSearch(e.target.value)}
+                placeholder="Search dish or category..."
+                className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
             <div className="max-h-72 overflow-y-auto divide-y divide-outline-variant/40">
-              {menu.flatMap((cat) =>
-                cat.items.map((item) => (
+              {(() => {
+                const q = stockSearch.trim().toLowerCase();
+                const filtered = menu.flatMap((cat) =>
+                  cat.items
+                    .filter(
+                      (item) =>
+                        !q ||
+                        item.name.toLowerCase().includes(q) ||
+                        cat.name.toLowerCase().includes(q),
+                    )
+                    .map((item) => ({ catName: cat.name, item })),
+                );
+                if (filtered.length === 0) {
+                  return (
+                    <p className="text-xs text-on-surface-variant py-6 text-center">
+                      No matching dishes found.
+                    </p>
+                  );
+                }
+                return filtered.map(({ catName, item }) => (
                   <div
                     key={item.id}
                     className="py-2.5 flex items-center justify-between gap-3 text-sm"
@@ -415,7 +446,7 @@ export default function AdminReportsPage() {
                     <div>
                       <p className="font-medium text-on-surface">{item.name}</p>
                       <p className="text-xs text-on-surface-variant">
-                        {cat.name} • {formatInr(item.price)}
+                        {catName} • {formatInr(item.price)}
                       </p>
                     </div>
                     <button
@@ -423,7 +454,7 @@ export default function AdminReportsPage() {
                       onClick={() =>
                         void toggleItemStock(item.id, !item.isAvailable)
                       }
-                      className={`min-h-[36px] px-3 rounded-full text-xs font-semibold ${
+                      className={`min-h-[36px] px-3 rounded-full text-xs font-semibold shrink-0 ${
                         item.isAvailable
                           ? 'bg-secondary-fixed text-on-secondary-fixed'
                           : 'bg-error-container text-on-error-container'
@@ -432,8 +463,8 @@ export default function AdminReportsPage() {
                       {item.isAvailable ? 'In Stock' : 'Out of Stock'}
                     </button>
                   </div>
-                )),
-              )}
+                ));
+              })()}
             </div>
           </section>
         </div>

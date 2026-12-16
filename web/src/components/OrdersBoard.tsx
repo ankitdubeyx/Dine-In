@@ -39,6 +39,7 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
   const [orders, setOrders] = useState<OrderResponse[]>([]);
   const [menuCategories, setMenuCategories] = useState<MenuCategory[]>([]);
   const [kitchenTab, setKitchenTab] = useState<'orders' | 'stock'>('orders');
+  const [stockSearch, setStockSearch] = useState('');
 
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [acceptingOrders, setAcceptingOrders] = useState<boolean>(true);
@@ -327,17 +328,43 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
 
         {isKitchenMode && kitchenTab === 'stock' ? (
           <section className="space-y-4">
-            <div>
-              <h1 className="font-display text-lg font-bold text-[#f7efeb]">
-                Dish Availability (Instant Menu Toggle)
-              </h1>
-              <p className="text-xs text-[#c9b8b0]">
-                Mark finished dishes Out of Stock so customers cannot order them.
-              </p>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="font-display text-lg font-bold text-[#f7efeb]">
+                  Dish Availability (Instant Menu Toggle)
+                </h1>
+                <p className="text-xs text-[#c9b8b0]">
+                  Mark finished dishes Out of Stock so customers cannot order them.
+                </p>
+              </div>
+              <div className="relative w-full sm:w-72">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#8d7168] text-[18px]">
+                  search
+                </span>
+                <input
+                  type="search"
+                  value={stockSearch}
+                  onChange={(e) => setStockSearch(e.target.value)}
+                  placeholder="Search dish or category..."
+                  className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-[#4a403a] bg-[#25211e] text-sm text-[#f7efeb] placeholder:text-[#8d7168] focus:outline-none focus:ring-2 focus:ring-[#cb4914]"
+                />
+              </div>
             </div>
 
             <div className="space-y-4">
-              {menuCategories.map((cat) => (
+              {menuCategories
+                .map((cat) => {
+                  const q = stockSearch.trim().toLowerCase();
+                  if (!q) return cat;
+                  const matchingItems = cat.items.filter(
+                    (i) =>
+                      i.name.toLowerCase().includes(q) ||
+                      cat.name.toLowerCase().includes(q),
+                  );
+                  return { ...cat, items: matchingItems };
+                })
+                .filter((cat) => cat.items.length > 0)
+                .map((cat) => (
                 <div
                   key={cat.id}
                   className="bg-[#25211e] rounded-2xl p-4 border border-[#3d3530] space-y-3"
