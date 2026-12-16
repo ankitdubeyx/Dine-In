@@ -64,9 +64,6 @@ export function StaffHeader({
             <p className="font-display text-base font-bold text-on-surface leading-tight">
               Mogal Mangalam {isOwnerOrManager ? '• Admin' : '• Floor Staff'}
             </p>
-            <p className="text-xs text-on-surface-variant">
-              {staff ? `${staff.name} • ${staff.role.toUpperCase()}` : 'Loading...'}
-            </p>
           </div>
         </div>
 
