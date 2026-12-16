@@ -233,6 +233,31 @@ export interface BillResponse {
   paidAt: string | null;
 }
 
+export interface BillListItem {
+  id: string;
+  restaurantId: string;
+  sessionId: string;
+  tableNumber: string;
+  invoiceNumber: string | null;
+  status: BillStatus;
+  subtotal: number;
+  discount: number;
+  serviceCharge: number;
+  cgst: number;
+  sgst: number;
+  roundOff: number;
+  total: number;
+  paidAt: string | null;
+  createdAt: string;
+  payments: Array<{
+    id: string;
+    method: PaymentMethod;
+    amount: number;
+    reference: string | null;
+    paidAt: string;
+  }>;
+}
+
 export interface StaffProfile {
   id: string;
   restaurantId: string;

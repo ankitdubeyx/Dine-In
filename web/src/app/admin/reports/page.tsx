@@ -1,11 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { StaffHeader } from '@/components/StaffHeader';
 import { ApiError, apiDownloadBlob, apiFetch } from '@/lib/api';
 import { formatInr, getStaffAuth } from '@/lib/storage';
 import type {
+  BillListItem,
   MenuCategory,
   ReportSummaryResponse,
   StaffProfile,
@@ -19,11 +20,24 @@ export default function AdminReportsPage() {
   const [summary, setSummary] = useState<ReportSummaryResponse | null>(null);
   const [topItems, setTopItems] = useState<TopItemRow[]>([]);
   const [menu, setMenu] = useState<MenuCategory[]>([]);
+  const [bills, setBills] = useState<BillListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Owner verification modal state (for single transaction delete OR full hard reset)
+  const [ownerAction, setOwnerAction] = useState<
+    | { type: 'delete_bill'; bill: BillListItem }
+    | { type: 'hard_reset' }
+    | null
+  >(null);
+  const [ownerIdentifier, setOwnerIdentifier] = useState('');
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [submittingAction, setSubmittingAction] = useState(false);
 
   const loadReports = useCallback(async () => {
     try {
-      const [sum, top, fullMenu] = await Promise.all([
+      const [sum, top, fullMenu, billsList] = await Promise.all([
         apiFetch<ReportSummaryResponse>(`/reports/summary?groupBy=${groupBy}`, {
           useStaffAuth: true,
         }),
@@ -31,10 +45,13 @@ export default function AdminReportsPage() {
           useStaffAuth: true,
         }),
         apiFetch<MenuCategory[]>('/menu', { useStaffAuth: true }),
+        apiFetch<BillListItem[]>('/bills', { useStaffAuth: true }),
       ]);
       setSummary(sum);
       setTopItems(top);
       setMenu(fullMenu);
+      setBills(billsList);
+      setError(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         router.push('/admin/login');
@@ -80,6 +97,77 @@ export default function AdminReportsPage() {
     });
     await loadReports();
   };
+
+  const openOwnerModal = (
+    action: { type: 'delete_bill'; bill: BillListItem } | { type: 'hard_reset' },
+  ) => {
+    setOwnerAction(action);
+    setOwnerIdentifier(staff?.email ?? staff?.phone ?? '');
+    setOwnerPassword('');
+    setModalError(null);
+  };
+
+  const closeOwnerModal = () => {
+    setOwnerAction(null);
+    setOwnerPassword('');
+    setModalError(null);
+  };
+
+  const handleConfirmOwnerAction = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ownerAction || !ownerIdentifier.trim() || !ownerPassword) {
+      setModalError('Enter both Owner ID (email/mobile) and Password.');
+      return;
+    }
+
+    setSubmittingAction(true);
+    setModalError(null);
+    setNotice(null);
+
+    try {
+      if (ownerAction.type === 'delete_bill') {
+        await apiFetch(`/bills/${ownerAction.bill.id}/delete`, {
+          method: 'POST',
+          useStaffAuth: true,
+          body: JSON.stringify({
+            ownerIdentifier: ownerIdentifier.trim(),
+            password: ownerPassword,
+          }),
+        });
+        setNotice(
+          `Deleted transaction ${ownerAction.bill.invoiceNumber ?? `Table ${ownerAction.bill.tableNumber}`}.`,
+        );
+      } else {
+        const res = await apiFetch<{
+          reset: boolean;
+          deleted: { bills: number; orders: number; payments: number };
+        }>('/bills/hard-reset', {
+          method: 'POST',
+          useStaffAuth: true,
+          body: JSON.stringify({
+            ownerIdentifier: ownerIdentifier.trim(),
+            password: ownerPassword,
+          }),
+        });
+        setNotice(
+          `Hard reset complete: deleted ${res.deleted.bills} bills, ${res.deleted.orders} orders, ${res.deleted.payments} payments.`,
+        );
+      }
+
+      closeOwnerModal();
+      await loadReports();
+    } catch (err) {
+      setModalError(
+        err instanceof ApiError
+          ? err.message
+          : 'Verification failed. Check Owner ID and password.',
+      );
+    } finally {
+      setSubmittingAction(false);
+    }
+  };
+
+  const isOwner = staff?.role === 'owner';
 
   const maxSeriesRevenue = Math.max(
     1,
@@ -140,6 +228,11 @@ export default function AdminReportsPage() {
         {error && (
           <div className="p-3.5 rounded-xl bg-error-container text-on-error-container text-sm font-medium">
             {error}
+          </div>
+        )}
+        {notice && (
+          <div className="p-3.5 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-sm font-medium">
+            {notice}
           </div>
         )}
 
@@ -344,7 +437,181 @@ export default function AdminReportsPage() {
             </div>
           </section>
         </div>
+
+        {/* Transactions History + Owner Delete / Hard Reset */}
+        <section className="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/80 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-base font-bold text-on-surface">
+                Transactions &amp; Bills ({bills.length})
+              </h2>
+              <p className="text-xs text-on-surface-variant">
+                {isOwner
+                  ? 'Owner verification (ID + Password) is required to delete individual transactions or hard reset all records.'
+                  : 'Only the Owner account can delete transactions or perform a hard reset.'}
+              </p>
+            </div>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={() => openOwnerModal({ type: 'hard_reset' })}
+                className="min-h-[42px] px-4 rounded-xl bg-error hover:opacity-95 text-on-error text-xs font-semibold flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  delete_forever
+                </span>
+                Hard Reset All Transactions
+              </button>
+            )}
+          </div>
+
+          {bills.length === 0 ? (
+            <p className="text-sm text-on-surface-variant py-6 text-center">
+              No transactions recorded yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-on-surface-variant border-b border-outline-variant/60">
+                    <th className="py-2 pr-3">Invoice #</th>
+                    <th className="py-2 pr-3">Table</th>
+                    <th className="py-2 pr-3">Status</th>
+                    <th className="py-2 pr-3">Method</th>
+                    <th className="py-2 pr-3 text-right">Total</th>
+                    <th className="py-2 pr-3">Time</th>
+                    {isOwner && <th className="py-2 text-right">Action</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant/40">
+                  {bills.map((b) => (
+                    <tr key={b.id}>
+                      <td className="py-2.5 pr-3 font-mono text-xs">
+                        {b.invoiceNumber ?? '—'}
+                      </td>
+                      <td className="py-2.5 pr-3 font-semibold">
+                        {b.tableNumber}
+                      </td>
+                      <td className="py-2.5 pr-3 capitalize">{b.status}</td>
+                      <td className="py-2.5 pr-3 uppercase text-xs text-on-surface-variant">
+                        {b.payments.length > 0
+                          ? b.payments.map((p) => p.method).join(', ')
+                          : '—'}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
+                        {formatInr(b.total)}
+                      </td>
+                      <td className="py-2.5 pr-3 text-xs text-on-surface-variant tabular-nums">
+                        {new Date(b.paidAt ?? b.createdAt).toLocaleString(
+                          'en-IN',
+                        )}
+                      </td>
+                      {isOwner && (
+                        <td className="py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openOwnerModal({ type: 'delete_bill', bill: b })
+                            }
+                            className="h-8 px-3 rounded-lg border border-error/40 text-xs font-semibold text-error hover:bg-error-container/50"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </main>
+
+      {/* Owner Credentials Verification Modal */}
+      {ownerAction && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-4">
+          <form
+            onSubmit={handleConfirmOwnerAction}
+            className="w-full max-w-md bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined">shield_lock</span>
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-on-surface">
+                  {ownerAction.type === 'hard_reset'
+                    ? 'Hard Reset All Transactions'
+                    : 'Delete Transaction'}
+                </h3>
+                <p className="text-xs text-on-surface-variant mt-1">
+                  {ownerAction.type === 'hard_reset'
+                    ? 'This permanently deletes ALL bills, payments, orders, table sessions, and reviews, and resets invoice numbering. Menu items and tables remain intact.'
+                    : `Permanently delete ${ownerAction.bill.invoiceNumber ?? `Table ${ownerAction.bill.tableNumber}`} (${formatInr(ownerAction.bill.total)}) and its session orders?`}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-on-surface mb-1">
+                  Owner ID (Email or Mobile Number)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={ownerIdentifier}
+                  onChange={(e) => setOwnerIdentifier(e.target.value)}
+                  placeholder="owner@spicegarden.in"
+                  className="w-full h-11 px-3.5 rounded-lg border border-outline-variant text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-on-surface mb-1">
+                  Owner Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={ownerPassword}
+                  onChange={(e) => setOwnerPassword(e.target.value)}
+                  placeholder="Enter owner password to confirm"
+                  className="w-full h-11 px-3.5 rounded-lg border border-outline-variant text-sm"
+                />
+              </div>
+            </div>
+
+            {modalError && (
+              <div className="p-3 rounded-lg bg-error-container text-on-error-container text-xs font-medium">
+                {modalError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={closeOwnerModal}
+                className="min-h-[42px] px-4 rounded-lg border border-outline-variant text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submittingAction}
+                className="min-h-[42px] px-4 rounded-lg bg-error disabled:opacity-60 text-on-error text-xs font-semibold"
+              >
+                {submittingAction
+                  ? 'Verifying...'
+                  : ownerAction.type === 'hard_reset'
+                    ? 'Confirm Hard Reset'
+                    : 'Confirm Delete'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

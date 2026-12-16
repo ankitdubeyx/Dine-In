@@ -89,3 +89,23 @@ export class ListBillsQueryDto {
   @IsUUID()
   sessionId?: string;
 }
+
+export class OwnerCredentialsDto {
+  @ApiProperty({
+    description: 'Owner email or mobile number for re-verification',
+    example: 'owner@spicegarden.in',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(160)
+  ownerIdentifier!: string;
+
+  @ApiProperty({
+    description: 'Owner account password',
+    example: 'SpiceGarden@2026',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  password!: string;
+}

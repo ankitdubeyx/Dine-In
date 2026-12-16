@@ -17,6 +17,7 @@ import {
   TableSessionStatus,
 } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
+import { AuthService } from '../auth/auth.service';
 import { paiseToRupees, rupeesToPaise } from '../common/utils/money.util';
 import type { EnvConfig } from '../config/env.schema';
 import { PrismaService } from '../prisma/prisma.service';
@@ -29,6 +30,7 @@ import type {
   ApplyDiscountDto,
   ListBillsQueryDto,
   MarkBillPaidDto,
+  OwnerCredentialsDto,
   VoidBillItemDto,
 } from './dto/bill.dto';
 import {
@@ -53,6 +55,7 @@ export class BillsService {
     private readonly auditService: AuditService,
     private readonly realtime: RealtimeService,
     private readonly billPdfService: BillPdfService,
+    private readonly authService: AuthService,
   ) {
     this.signingSecret = this.configService.get('JWT_ACCESS_SECRET', {
       infer: true,
@@ -634,6 +637,146 @@ export class BillsService {
     }
 
     return finalBill;
+  }
+
+  async deleteTransactionByOwner(
+    restaurantId: string,
+    billId: string,
+    dto: OwnerCredentialsDto,
+  ) {
+    const verifiedOwner = await this.authService.verifyOwnerCredentials(
+      restaurantId,
+      dto.ownerIdentifier,
+      dto.password,
+    );
+
+    const existing = await this.prisma.bill.findFirst({
+      where: { id: billId, restaurantId },
+      include: {
+        session: {
+          include: { primaryTable: { select: { id: true, number: true } } },
+        },
+      },
+    });
+    if (!existing) {
+      throw new NotFoundException('Transaction / bill not found');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.table.updateMany({
+        where: { restaurantId, currentSessionId: existing.sessionId },
+        data: { currentSessionId: null },
+      });
+
+      await tx.tableSession.delete({
+        where: { id: existing.sessionId },
+      });
+
+      await this.auditService.log(
+        {
+          restaurantId,
+          actorId: verifiedOwner.id,
+          action: 'transaction.owner_delete',
+          entity: 'bill',
+          entityId: billId,
+          before: {
+            sessionId: existing.sessionId,
+            tableNumber: existing.session.primaryTable.number,
+            invoiceNumber: existing.invoiceNumber,
+            status: existing.status,
+            totalPaise: existing.totalPaise,
+          },
+        },
+        tx,
+      );
+    });
+
+    this.realtime.emitToStaff(restaurantId, 'bill.updated', {
+      billId,
+      sessionId: existing.sessionId,
+      deleted: true,
+    });
+    this.realtime.emitToStaff(restaurantId, 'table.status_changed', {
+      tableId: existing.session.tableId,
+      sessionId: null,
+      liveStatus: 'free',
+    });
+
+    return {
+      deletedBillId: billId,
+      deletedSessionId: existing.sessionId,
+    };
+  }
+
+  async hardResetTransactionsByOwner(
+    restaurantId: string,
+    dto: OwnerCredentialsDto,
+  ) {
+    const verifiedOwner = await this.authService.verifyOwnerCredentials(
+      restaurantId,
+      dto.ownerIdentifier,
+      dto.password,
+    );
+
+    const deletedCounts = await this.prisma.$transaction(async (tx) => {
+      await tx.table.updateMany({
+        where: { restaurantId },
+        data: { currentSessionId: null },
+      });
+
+      const [payments, whatsapp, reviews, bills, orders, sessions, counters] =
+        await Promise.all([
+          tx.payment.deleteMany({ where: { restaurantId } }),
+          tx.whatsappMessage.deleteMany({ where: { restaurantId } }),
+          tx.review.deleteMany({ where: { restaurantId } }),
+          tx.bill.deleteMany({ where: { restaurantId } }),
+          tx.order.deleteMany({ where: { restaurantId } }),
+          tx.tableSession.deleteMany({ where: { restaurantId } }),
+          tx.invoiceCounter.deleteMany({ where: { restaurantId } }),
+        ]);
+
+      await tx.coupon.updateMany({
+        where: { restaurantId },
+        data: { usedCount: 0 },
+      });
+
+      const summary = {
+        payments: payments.count,
+        whatsappMessages: whatsapp.count,
+        reviews: reviews.count,
+        bills: bills.count,
+        orders: orders.count,
+        sessions: sessions.count,
+        invoiceCounters: counters.count,
+      };
+
+      await this.auditService.log(
+        {
+          restaurantId,
+          actorId: verifiedOwner.id,
+          action: 'transactions.owner_hard_reset',
+          entity: 'restaurant',
+          entityId: restaurantId,
+          before: summary,
+        },
+        tx,
+      );
+
+      return summary;
+    });
+
+    this.realtime.emitToStaff(restaurantId, 'bill.updated', { hardReset: true });
+    this.realtime.emitToStaff(restaurantId, 'order.status_changed', {
+      hardReset: true,
+    });
+    this.realtime.emitToStaff(restaurantId, 'table.status_changed', {
+      hardReset: true,
+    });
+
+    return {
+      reset: true,
+      deleted: deletedCounts,
+    };
   }
 
   async generateNextInvoiceNumber(

@@ -35,6 +35,7 @@ import {
   ApplyDiscountDto,
   ListBillsQueryDto,
   MarkBillPaidDto,
+  OwnerCredentialsDto,
   VoidBillItemDto,
 } from './dto/bill.dto';
 
@@ -185,6 +186,46 @@ export class BillsController {
     return this.billsService.markPaid(
       staff.restaurantId,
       staff.id,
+      billId,
+      dto,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(StaffRole.owner)
+  @Post('bills/hard-reset')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({
+    summary:
+      'Owner-verified hard reset: deletes all bills, payments, orders, sessions, reviews & resets FY invoice counters',
+  })
+  hardResetTransactions(
+    @CurrentStaff() staff: AuthenticatedStaff,
+    @Body() dto: OwnerCredentialsDto,
+  ) {
+    return this.billsService.hardResetTransactionsByOwner(
+      staff.restaurantId,
+      dto,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(StaffRole.owner)
+  @Post('bills/:id/delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({
+    summary:
+      'Owner-verified deletion of a single bill & its session/orders/payments',
+  })
+  deleteTransaction(
+    @CurrentStaff() staff: AuthenticatedStaff,
+    @Param('id', ParseUUIDPipe) billId: string,
+    @Body() dto: OwnerCredentialsDto,
+  ) {
+    return this.billsService.deleteTransactionByOwner(
+      staff.restaurantId,
       billId,
       dto,
     );

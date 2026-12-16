@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { StaffUser } from '@prisma/client';
+import { StaffRole, StaffUser } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import { parseDurationToMs } from '../common/utils/duration.util';
 import { normalizeIndianPhone } from '../common/utils/phone.util';
@@ -341,6 +341,49 @@ export class AuthService {
 
   private hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');
+  }
+
+  async verifyOwnerCredentials(
+    restaurantId: string,
+    identifier: string,
+    password: string,
+  ): Promise<StaffUser> {
+    const rawIdentifier = identifier.trim();
+    const isEmail = rawIdentifier.includes('@');
+    const normalizedPhone = isEmail
+      ? null
+      : normalizeIndianPhone(rawIdentifier);
+
+    if (!isEmail && !normalizedPhone) {
+      await this.passwordService.verify(DUMMY_ARGON2_HASH, password);
+      throw new UnauthorizedException('Invalid owner ID or password');
+    }
+
+    const owner = await this.prisma.staffUser.findFirst({
+      where: {
+        restaurantId,
+        role: StaffRole.owner,
+        isActive: true,
+        ...(isEmail
+          ? { email: rawIdentifier.toLowerCase() }
+          : { phone: normalizedPhone! }),
+      },
+    });
+
+    if (!owner) {
+      await this.passwordService.verify(DUMMY_ARGON2_HASH, password);
+      throw new UnauthorizedException('Invalid owner ID or password');
+    }
+
+    const valid = await this.passwordService.verify(
+      owner.passwordHash,
+      password,
+    );
+    if (!valid) {
+      throw new UnauthorizedException('Invalid owner ID or password');
+    }
+
+    return owner;
   }
 
   private toStaffProfile(staff: StaffUser): StaffProfileDto {
