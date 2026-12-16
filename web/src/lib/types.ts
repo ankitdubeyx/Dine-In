@@ -123,6 +123,7 @@ export interface MenuCategory {
   name: string;
   description: string | null;
   sortOrder: number;
+  isActive?: boolean;
   items: MenuItem[];
 }
 

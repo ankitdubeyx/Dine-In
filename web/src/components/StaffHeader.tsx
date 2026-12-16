@@ -7,7 +7,12 @@ import { clearStaffAuth, getLoginPathForRole, getStaffAuth } from '@/lib/storage
 import type { StaffProfile } from '@/lib/types';
 
 interface StaffHeaderProps {
-  activeRoute: 'tables' | 'orders' | 'admin-tables' | 'admin-reports';
+  activeRoute:
+    | 'tables'
+    | 'orders'
+    | 'admin-menu'
+    | 'admin-tables'
+    | 'admin-reports';
   staff: StaffProfile | null;
   isOpen?: boolean;
   acceptingOrders?: boolean;
@@ -86,6 +91,16 @@ export function StaffHeader({
           </Link>
           {isOwnerOrManager && (
             <>
+              <Link
+                href="/admin/menu"
+                className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  activeRoute === 'admin-menu'
+                    ? 'bg-primary-fixed text-on-primary-fixed'
+                    : 'text-on-surface-variant hover:bg-surface-container'
+                }`}
+              >
+                Menu &amp; Prices
+              </Link>
               <Link
                 href="/admin/tables"
                 className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${

@@ -85,7 +85,7 @@ Runs on `http://localhost:3001` (already included in default `CORS_ORIGINS` in `
 
 ### Key Routes
 - **Customer:** `/customer/login` (guest table check-in) or `/r/:slug` (restaurant-specific table entry), `/r/:slug/t/:qrToken` (menu & customize), `/r/:slug/t/:qrToken/cart`, `/r/:slug/t/:qrToken/orders` (live SSE), `/r/:slug/t/:qrToken/bill` (GST breakdown, WhatsApp/PDF, review CTA), `/r/:slug/t/:qrToken/review`.
-- **Admin & Staff:** `/admin` + `/admin/login` (owner/manager console), `/kitchen` + `/kitchen/login` (isolated kitchen KDS + dish stock without prices/admin info), `/staff/login` (general/waiter login), `/staff/orders` (admin kitchen & orders board with Open/Pause controls), `/staff/tables` (grid, open/close/move/merge, POS counter payment), `/admin/tables` (CRUD, QR PNG/PDF & printable A4 sheet), `/admin/reports` (sales metrics, top items, payment split, CSV export, reviews moderation).
+- **Admin & Staff:** `/admin` + `/admin/login` (owner/manager console), `/kitchen` + `/kitchen/login` (isolated kitchen KDS + dish stock without prices/admin info), `/staff/login` (general/waiter login), `/staff/orders` (admin kitchen & orders board with Open/Pause controls), `/staff/tables` (grid, open/close/move/merge, POS counter payment), `/admin/menu` (menu categories, items, inline price editing, variants & addons), `/admin/tables` (CRUD, QR PNG/PDF & printable A4 sheet), `/admin/reports` (sales metrics, top items, payment split, CSV export, reviews moderation).
 
 ### Frontend Verification
 ```bash
