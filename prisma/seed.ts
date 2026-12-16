@@ -1,6 +1,7 @@
-import { PrismaClient, StaffRole, VegTag } from '@prisma/client';
+import { PrismaClient, StaffRole } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
+import { seedMenuForRestaurant } from './menu-seeder';
 
 const prisma = new PrismaClient();
 
@@ -123,201 +124,25 @@ async function main(): Promise<void> {
     });
   }
 
-  // 3. Categories & Menu items (veg, non-veg, egg, variants, addons)
-  const categoryDefinitions = [
-    { name: 'Starters', sortOrder: 1, description: 'Tandoor & crispy appetizers' },
-    { name: 'Main Course', sortOrder: 2, description: 'Rich curries & gravies' },
-    { name: 'Breads & Rice', sortOrder: 3, description: 'Fresh naan & biryanis' },
-    { name: 'Beverages', sortOrder: 4, description: 'Coolers & traditional drinks' },
-  ];
-
-  const categoriesByName = new Map<string, string>();
-  for (const cat of categoryDefinitions) {
-    const record = await prisma.category.upsert({
-      where: {
-        restaurantId_name: { restaurantId: restaurant.id, name: cat.name },
-      },
-      update: {},
-      create: {
-        restaurantId: restaurant.id,
-        name: cat.name,
-        description: cat.description,
-        sortOrder: cat.sortOrder,
-        isActive: true,
-      },
-    });
-    categoriesByName.set(cat.name, record.id);
-  }
-
-  const existingItems = await prisma.menuItem.count({
-    where: { restaurantId: restaurant.id },
-  });
-
-  if (existingItems === 0) {
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Starters')!,
-        name: 'Paneer Tikka',
-        description: 'Chargrilled cottage cheese marinated in hung curd and spices',
-        pricePaise: 24000,
-        isVeg: true,
-        vegTag: VegTag.veg,
-        supportsSpiceLevel: true,
-        spiceLevels: ['mild', 'medium', 'spicy'],
-        sortOrder: 1,
-        variants: {
-          create: [
-            { name: 'Half (4 pcs)', priceDeltaPaise: 0, sortOrder: 1 },
-            { name: 'Full (8 pcs)', priceDeltaPaise: 14000, sortOrder: 2 },
-          ],
-        },
-        addons: {
-          create: [
-            { groupName: 'Dips', name: 'Extra Mint Chutney', pricePaise: 2500, maxSelect: 2, sortOrder: 1 },
-            { groupName: 'Extras', name: 'Butter Brush', pricePaise: 3000, maxSelect: 1, sortOrder: 2 },
-          ],
-        },
-      },
-    });
-
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Starters')!,
-        name: 'Chicken Tandoori',
-        description: 'Smoky bone-in chicken roasted in clay oven',
-        pricePaise: 29000,
-        isVeg: false,
-        vegTag: VegTag.non_veg,
-        supportsSpiceLevel: true,
-        spiceLevels: ['mild', 'medium', 'spicy'],
-        sortOrder: 2,
-        variants: {
-          create: [
-            { name: 'Half', priceDeltaPaise: 0, sortOrder: 1 },
-            { name: 'Full', priceDeltaPaise: 23000, sortOrder: 2 },
-          ],
-        },
-        addons: {
-          create: [
-            { groupName: 'Dips', name: 'Garlic Mayo', pricePaise: 3000, maxSelect: 2, sortOrder: 1 },
-          ],
-        },
-      },
-    });
-
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Main Course')!,
-        name: 'Dal Makhani',
-        description: 'Slow-simmered black lentils finished with cream and butter',
-        pricePaise: 26000,
-        isVeg: true,
-        vegTag: VegTag.veg,
-        supportsSpiceLevel: false,
-        sortOrder: 1,
-        addons: {
-          create: [
-            { groupName: 'Extras', name: 'Extra White Butter', pricePaise: 4000, maxSelect: 1, sortOrder: 1 },
-          ],
-        },
-      },
-    });
-
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Main Course')!,
-        name: 'Butter Chicken',
-        description: 'Tender tandoori chicken in velvety tomato-cashew gravy',
-        pricePaise: 34000,
-        isVeg: false,
-        vegTag: VegTag.non_veg,
-        supportsSpiceLevel: true,
-        spiceLevels: ['mild', 'medium'],
-        sortOrder: 2,
-        variants: {
-          create: [
-            { name: 'Boneless Regular', priceDeltaPaise: 0, sortOrder: 1 },
-            { name: 'Boneless Large', absolutePricePaise: 49000, sortOrder: 2 },
-          ],
-        },
-        addons: {
-          create: [
-            { groupName: 'Extras', name: 'Extra Cream', pricePaise: 3500, maxSelect: 1, sortOrder: 1 },
-          ],
-        },
-      },
-    });
-
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Breads & Rice')!,
-        name: 'Garlic Naan',
-        description: 'Tandoor-baked leavened flatbread topped with roasted garlic',
-        pricePaise: 7000,
-        isVeg: true,
-        vegTag: VegTag.veg,
-        supportsSpiceLevel: false,
-        sortOrder: 1,
-        addons: {
-          create: [
-            { groupName: 'Cheese', name: 'Stuffed Cheese', pricePaise: 4500, maxSelect: 1, sortOrder: 1 },
-          ],
-        },
-      },
-    });
-
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Breads & Rice')!,
-        name: 'Egg Dum Biryani',
-        description: 'Fragrant basmati rice layered with spiced boiled eggs & herbs',
-        pricePaise: 25000,
-        isVeg: false,
-        vegTag: VegTag.egg,
-        supportsSpiceLevel: true,
-        spiceLevels: ['mild', 'medium', 'spicy'],
-        sortOrder: 2,
-        addons: {
-          create: [
-            { groupName: 'Sides', name: 'Extra Boiled Egg', pricePaise: 3000, maxSelect: 2, sortOrder: 1 },
-            { groupName: 'Sides', name: 'Burani Raita', pricePaise: 4000, maxSelect: 1, sortOrder: 2 },
-          ],
-        },
-      },
-    });
-
-    await prisma.menuItem.create({
-      data: {
-        restaurantId: restaurant.id,
-        categoryId: categoriesByName.get('Beverages')!,
-        name: 'Fresh Lime Soda',
-        description: 'Chilled sparkling lime cooler (sweet / salted)',
-        pricePaise: 9000,
-        isVeg: true,
-        vegTag: VegTag.veg,
-        supportsSpiceLevel: false,
-        sortOrder: 1,
-        variants: {
-          create: [
-            { name: 'Sweet', priceDeltaPaise: 0, sortOrder: 1 },
-            { name: 'Salted', priceDeltaPaise: 0, sortOrder: 2 },
-            { name: 'Mix', priceDeltaPaise: 0, sortOrder: 3 },
-          ],
-        },
-      },
-    });
-  }
+  // 3. Full Restaurant Menu (22 categories, 150+ dishes)
+  const menuResult = await seedMenuForRestaurant(
+    prisma,
+    restaurant.id,
+    undefined,
+    false,
+  );
 
   console.log('Seed completed successfully!');
   console.log(`Restaurant: ${restaurant.name} (slug: ${restaurant.slug})`);
+  if (menuResult.itemsCount > 0) {
+    console.log(
+      `Seeded ${menuResult.categoriesCount} categories and ${menuResult.itemsCount} dishes.`,
+    );
+  }
   console.log('Staff login password (dev):', defaultPassword);
-  console.log('Staff accounts: owner@spicegarden.in, manager@spicegarden.in, waiter@spicegarden.in, kitchen@spicegarden.in');
+  console.log(
+    'Staff accounts: owner@spicegarden.in, manager@spicegarden.in, waiter@spicegarden.in, kitchen@spicegarden.in',
+  );
 }
 
 main()

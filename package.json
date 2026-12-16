@@ -15,10 +15,11 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "prisma:sync-menu": "ts-node --compiler-options '{\"module\":\"commonjs\",\"rootDir\":\"./prisma\"}' prisma/sync-menu.ts"
   },
   "prisma": {
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node --compiler-options '{\"module\":\"commonjs\",\"rootDir\":\"./prisma\"}' prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
