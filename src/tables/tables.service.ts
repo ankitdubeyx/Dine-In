@@ -18,6 +18,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import type { CreateTableDto, UpdateTableDto } from './dto/table.dto';
 import { QrGeneratorService } from './qr-generator.service';
 
+/**
+ * Natural serial comparator for table numbers so "T2" precedes "T10"
+ * and "2" precedes "10" instead of ASCII lexicographical order.
+ */
+export function compareTableNumbers(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
 @Injectable()
 export class TablesService {
   private readonly qrBaseUrl: string;
@@ -65,9 +73,11 @@ export class TablesService {
       }),
     ]);
 
-    return tables.map((table) =>
-      this.serializeTable(table, restaurant.slug, table.currentSession),
-    );
+    return [...tables]
+      .sort((a, b) => compareTableNumbers(a.number, b.number))
+      .map((table) =>
+        this.serializeTable(table, restaurant.slug, table.currentSession),
+      );
   }
 
   async create(restaurantId: string, actorId: string, dto: CreateTableDto) {
@@ -323,8 +333,12 @@ export class TablesService {
       throw new BadRequestException('No active tables found to generate QR sheet');
     }
 
+    const sortedTables = [...tables].sort((a, b) =>
+      compareTableNumbers(a.number, b.number),
+    );
+
     const buffer = await this.qrGenerator.toPrintableSheetPdf(
-      tables.map((t) => ({
+      sortedTables.map((t) => ({
         restaurantName: restaurant.name,
         tableNumber: t.number,
         tableName: t.name,
