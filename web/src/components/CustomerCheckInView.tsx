@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { ApiError, apiFetch } from '@/lib/api';
@@ -16,6 +17,7 @@ export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
   const slug = initialSlug.trim() || 'mogal-mangalam';
 
   const [info, setInfo] = useState<RestaurantPublicInfo | null>(null);
+  const [notFoundSlug, setNotFoundSlug] = useState(false);
   const [tableNumber, setTableNumber] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -24,10 +26,16 @@ export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
     let active = true;
     apiFetch<RestaurantPublicInfo>(`/r/${encodeURIComponent(slug)}/info`)
       .then((data) => {
-        if (active) setInfo(data);
+        if (!active) return;
+        setInfo(data);
+        setNotFoundSlug(false);
       })
-      .catch(() => {
-        if (active) setInfo(null);
+      .catch((err) => {
+        if (!active) return;
+        setInfo(null);
+        if (err instanceof ApiError && err.status === 404) {
+          setNotFoundSlug(true);
+        }
       });
     return () => {
       active = false;
@@ -102,46 +110,60 @@ export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
             </h1>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            <div>
-              <span className="block text-xs font-semibold text-on-surface-variant mb-2.5">
-                Quick select table
-              </span>
-              <div className="grid grid-cols-5 gap-2">
-                {QUICK_TABLES.map((num) => {
-                  const active = tableNumber === num;
-                  return (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => {
-                        setTableNumber(num);
-                        setError(null);
-                      }}
-                      className={`min-h-[48px] rounded-full border text-sm font-semibold tabular-nums transition-all ${
-                        active
-                          ? 'bg-on-surface text-on-primary border-on-surface'
-                          : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
-                      }`}
-                    >
-                      {num}
-                    </button>
-                  );
-                })}
-              </div>
-              {error && <p className="mt-3 text-xs font-medium text-error">{error}</p>}
+          {notFoundSlug ? (
+            <div className="space-y-4 text-center">
+              <p className="text-xs font-medium text-error">
+                This old restaurant URL (&ldquo;{slug}&rdquo;) is no longer active.
+              </p>
+              <Link
+                href="/r/mogal-mangalam"
+                className="w-full min-h-[52px] rounded-lg bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
+              >
+                Open Mogal Mangalam Check-In →
+              </Link>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <div>
+                <span className="block text-xs font-semibold text-on-surface-variant mb-2.5">
+                  Quick select table
+                </span>
+                <div className="grid grid-cols-5 gap-2">
+                  {QUICK_TABLES.map((num) => {
+                    const active = tableNumber === num;
+                    return (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => {
+                          setTableNumber(num);
+                          setError(null);
+                        }}
+                        className={`min-h-[48px] rounded-full border text-sm font-semibold tabular-nums transition-all ${
+                          active
+                            ? 'bg-on-surface text-on-primary border-on-surface'
+                            : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    );
+                  })}
+                </div>
+                {error && <p className="mt-3 text-xs font-medium text-error">{error}</p>}
+              </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full min-h-[52px] rounded-lg bg-primary hover:bg-primary-container disabled:opacity-60 text-on-primary font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
-            >
-              <span>
-                {submitting ? 'Opening Table Menu...' : 'Continue to Menu →'}
-              </span>
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full min-h-[52px] rounded-lg bg-primary hover:bg-primary-container disabled:opacity-60 text-on-primary font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
+              >
+                <span>
+                  {submitting ? 'Opening Table Menu...' : 'Continue to Menu →'}
+                </span>
+              </button>
+            </form>
+          )}
         </div>
 
         <div className="mt-5 flex items-start gap-2.5 px-2 text-on-surface-variant">
