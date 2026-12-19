@@ -754,6 +754,61 @@ export default function StaffTablesGridPage() {
                         </span>
                       </div>
                     ))}
+                    {ord.status === 'placed' && (
+                      <div className="pt-2 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await apiFetch(`/orders/${ord.id}/accept`, {
+                                method: 'POST',
+                                useStaffAuth: true,
+                              });
+                              if (activeTable) {
+                                await loadSessionDrawer(activeTable);
+                              }
+                              await loadTables();
+                            } catch (err) {
+                              setActionMsg(
+                                err instanceof ApiError
+                                  ? err.message
+                                  : 'Failed to accept order',
+                              );
+                            }
+                          }}
+                          className="flex-1 min-h-[36px] rounded-lg bg-primary text-on-primary font-semibold text-xs hover:opacity-95"
+                        >
+                          Accept Order
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await apiFetch(`/orders/${ord.id}/reject`, {
+                                method: 'POST',
+                                useStaffAuth: true,
+                                body: JSON.stringify({
+                                  reason: 'Rejected from POS',
+                                }),
+                              });
+                              if (activeTable) {
+                                await loadSessionDrawer(activeTable);
+                              }
+                              await loadTables();
+                            } catch (err) {
+                              setActionMsg(
+                                err instanceof ApiError
+                                  ? err.message
+                                  : 'Failed to reject order',
+                              );
+                            }
+                          }}
+                          className="px-3 min-h-[36px] rounded-lg border border-error/40 text-error font-semibold text-xs hover:bg-error-container/30"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))
               )}
