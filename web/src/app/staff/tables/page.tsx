@@ -314,13 +314,14 @@ export default function StaffTablesGridPage() {
     }
   };
 
-  const handleCloseSession = async () => {
+  const handleCloseSession = async (force = false) => {
     if (!activeTable?.currentSessionId) return;
+    setError(null);
     try {
       await apiFetch(`/sessions/${activeTable.currentSessionId}/close`, {
         method: 'POST',
         useStaffAuth: true,
-        body: JSON.stringify({}),
+        body: JSON.stringify(force ? { force: true } : {}),
       });
       setActiveTable(null);
       setSessionBill(null);
@@ -953,13 +954,24 @@ export default function StaffTablesGridPage() {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => void handleCloseSession()}
-              className="w-full min-h-[44px] rounded-lg border border-error text-error text-xs font-semibold hover:bg-error-container/30"
-            >
-              Close Session &amp; Free Table
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => void handleCloseSession(false)}
+                className="w-full min-h-[44px] rounded-lg border border-error text-error text-xs font-semibold hover:bg-error-container/30"
+              >
+                Close Session &amp; Free Table
+              </button>
+              {(staff?.role === 'owner' || staff?.role === 'manager') && (
+                <button
+                  type="button"
+                  onClick={() => void handleCloseSession(true)}
+                  className="w-full min-h-[40px] rounded-lg bg-error text-on-error text-xs font-semibold hover:opacity-95"
+                >
+                  Force Close Session (Override)
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
