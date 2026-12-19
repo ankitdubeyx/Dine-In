@@ -85,6 +85,7 @@ export class ReportsService {
       [PaymentMethod.cash]: 0,
       [PaymentMethod.upi]: 0,
       [PaymentMethod.card]: 0,
+      [PaymentMethod.due]: 0,
     };
 
     const buckets = new Map<
@@ -155,6 +156,7 @@ export class ReportsService {
         cash: paiseToRupees(paymentSplitPaise.cash),
         upi: paiseToRupees(paymentSplitPaise.upi),
         card: paiseToRupees(paymentSplitPaise.card),
+        due: paiseToRupees(paymentSplitPaise.due),
       },
       reviewsCount: reviews.length,
       averageRating,

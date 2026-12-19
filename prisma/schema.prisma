@@ -53,6 +53,7 @@ enum PaymentMethod {
   cash
   upi
   card
+  due
 }
 
 enum CouponType {

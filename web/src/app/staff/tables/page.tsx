@@ -928,8 +928,8 @@ export default function StaffTablesGridPage() {
                         <p className="text-xs font-bold">
                           Record Counter Payment
                         </p>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(['cash', 'upi', 'card'] as const).map((m) => (
+                        <div className="grid grid-cols-4 gap-2">
+                          {(['cash', 'upi', 'card', 'due'] as const).map((m) => (
                             <button
                               key={m}
                               type="button"
@@ -946,7 +946,11 @@ export default function StaffTablesGridPage() {
                         </div>
                         <input
                           type="text"
-                          placeholder="UPI / Card Reference (optional)"
+                          placeholder={
+                            payMethod === 'due'
+                              ? 'Customer Name / Note (for Due)'
+                              : 'UPI / Card Reference (optional)'
+                          }
                           value={payRef}
                           onChange={(e) => setPayRef(e.target.value)}
                           className="w-full h-10 px-2.5 rounded-lg border border-outline-variant text-xs"

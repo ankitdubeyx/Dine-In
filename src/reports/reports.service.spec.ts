@@ -50,6 +50,17 @@ describe('ReportsService', () => {
             createdAt: new Date('2026-12-12T11:00:00Z'),
             payments: [{ method: PaymentMethod.cash, amountPaise: 30000 }],
           },
+          {
+            totalPaise: 20000,
+            subtotalPaise: 19048,
+            cgstPaise: 476,
+            sgstPaise: 476,
+            discountPaise: 0,
+            serviceChargePaise: 0,
+            paidAt: new Date('2026-12-12T13:00:00Z'),
+            createdAt: new Date('2026-12-12T12:30:00Z'),
+            payments: [{ method: PaymentMethod.due, amountPaise: 20000 }],
+          },
         ]),
       },
       review: {
@@ -60,10 +71,15 @@ describe('ReportsService', () => {
     const service = new ReportsService(prismaMock as unknown as PrismaService);
     const summary = await service.getSummary('rest-1', { groupBy: 'day' });
 
-    expect(summary.billsCount).toBe(2);
-    expect(summary.totalRevenue).toBe(800);
-    expect(summary.averageOrderValue).toBe(400);
-    expect(summary.paymentSplit).toEqual({ cash: 300, upi: 500, card: 0 });
+    expect(summary.billsCount).toBe(3);
+    expect(summary.totalRevenue).toBe(1000);
+    expect(summary.averageOrderValue).toBe(333.33);
+    expect(summary.paymentSplit).toEqual({
+      cash: 300,
+      upi: 500,
+      card: 0,
+      due: 200,
+    });
     expect(summary.averageRating).toBe(4.5);
   });
 });

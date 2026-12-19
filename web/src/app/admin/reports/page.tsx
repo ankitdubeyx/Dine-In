@@ -180,9 +180,14 @@ export default function AdminReportsPage() {
         1,
         summary.paymentSplit.cash +
           summary.paymentSplit.upi +
-          summary.paymentSplit.card,
+          summary.paymentSplit.card +
+          summary.paymentSplit.due,
       )
     : 1;
+
+  const dueBills = bills.filter((b) =>
+    b.payments.some((p) => p.method === 'due'),
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -240,7 +245,7 @@ export default function AdminReportsPage() {
         {summary && (
           <>
             {/* KPI Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
               {[
                 {
                   label: 'Total Revenue',
@@ -253,6 +258,10 @@ export default function AdminReportsPage() {
                 {
                   label: 'Paid Bills',
                   value: String(summary.billsCount),
+                },
+                {
+                  label: 'Due Amount',
+                  value: formatInr(summary.paymentSplit.due),
                 },
                 {
                   label: 'Avg Order Value',
@@ -339,6 +348,11 @@ export default function AdminReportsPage() {
                         label: 'Card',
                         val: summary.paymentSplit.card,
                         color: 'bg-[#4338CA]',
+                      },
+                      {
+                        label: 'Due',
+                        val: summary.paymentSplit.due,
+                        color: 'bg-error',
                       },
                     ] as const
                   ).map((pm) => {
@@ -468,6 +482,89 @@ export default function AdminReportsPage() {
             </div>
           </section>
         </div>
+
+        {/* Due Accounts Section */}
+        <section className="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/80 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-base font-bold text-on-surface">
+                Due Bills &amp; Credit Accounts
+              </h2>
+              <p className="text-xs text-on-surface-variant">
+                Orders recorded as Due / pay-later at the counter ({dueBills.length} bills)
+              </p>
+            </div>
+            <span className="px-3 py-1.5 rounded-full bg-error-container text-on-error-container text-xs font-bold tabular-nums">
+              Total Due: {formatInr(summary?.paymentSplit.due ?? 0)}
+            </span>
+          </div>
+
+          {dueBills.length === 0 ? (
+            <p className="text-sm text-on-surface-variant py-4 text-center">
+              No due bills recorded.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-on-surface-variant border-b border-outline-variant/60">
+                    <th className="py-2 pr-3">Invoice #</th>
+                    <th className="py-2 pr-3">Table</th>
+                    <th className="py-2 pr-3">Customer / Note</th>
+                    <th className="py-2 pr-3 text-right">Due Amount</th>
+                    <th className="py-2 pr-3">Time</th>
+                    {isOwner && <th className="py-2 text-right">Action</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant/40">
+                  {dueBills.map((b) => {
+                    const dueAmount = b.payments
+                      .filter((p) => p.method === 'due')
+                      .reduce((s, p) => s + p.amount, 0);
+                    const dueNote = b.payments
+                      .filter((p) => p.method === 'due' && p.reference)
+                      .map((p) => p.reference)
+                      .join(', ');
+                    return (
+                      <tr key={b.id}>
+                        <td className="py-2.5 pr-3 font-mono text-xs">
+                          {b.invoiceNumber ?? '—'}
+                        </td>
+                        <td className="py-2.5 pr-3 font-semibold">
+                          {b.tableNumber}
+                        </td>
+                        <td className="py-2.5 pr-3 text-xs text-on-surface-variant">
+                          {dueNote || '—'}
+                        </td>
+                        <td className="py-2.5 pr-3 text-right font-semibold tabular-nums text-error">
+                          {formatInr(dueAmount)}
+                        </td>
+                        <td className="py-2.5 pr-3 text-xs text-on-surface-variant tabular-nums">
+                          {new Date(b.paidAt ?? b.createdAt).toLocaleString(
+                            'en-IN',
+                          )}
+                        </td>
+                        {isOwner && (
+                          <td className="py-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openOwnerModal({ type: 'delete_bill', bill: b })
+                              }
+                              className="h-8 px-3 rounded-lg border border-error/40 text-xs font-semibold text-error hover:bg-error-container/50"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
         {/* Transactions History + Owner Delete / Hard Reset */}
         <section className="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/80 shadow-sm space-y-4">

@@ -21,7 +21,7 @@ export type TableLiveStatus =
   | 'bill_requested'
   | 'paid';
 export type BillStatus = 'open' | 'requested' | 'paid' | 'closed';
-export type PaymentMethod = 'cash' | 'upi' | 'card';
+export type PaymentMethod = 'cash' | 'upi' | 'card' | 'due';
 
 export interface RestaurantPublicInfo {
   id: string;
@@ -299,6 +299,7 @@ export interface ReportSummaryResponse {
     cash: number;
     upi: number;
     card: number;
+    due: number;
   };
   reviewsCount: number;
   averageRating: number | null;
