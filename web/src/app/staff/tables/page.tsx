@@ -305,9 +305,19 @@ export default function StaffTablesGridPage() {
           }),
         },
       );
-      setSessionBill(paid);
       setPayRef('');
-      setActionMsg(`Bill marked paid (${paid.invoiceNumber})`);
+      if (activeTable?.currentSessionId) {
+        await apiFetch(`/sessions/${activeTable.currentSessionId}/close`, {
+          method: 'POST',
+          useStaffAuth: true,
+          body: JSON.stringify({}),
+        });
+        setActiveTable(null);
+        setSessionBill(null);
+      } else {
+        setSessionBill(paid);
+      }
+      setActionMsg(`Bill marked paid (${paid.invoiceNumber}) — table is now free`);
       await loadTables();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Payment failed');
@@ -826,7 +836,7 @@ export default function StaffTablesGridPage() {
               )}
             </div>
 
-            {sessionBill && (
+            {sessionBill && sessionBill.total > 0 && (
               <div className="space-y-4 border-t border-outline-variant/60 pt-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-display text-sm font-bold">
@@ -954,24 +964,15 @@ export default function StaffTablesGridPage() {
               </div>
             )}
 
-            <div className="space-y-2">
+            {(staff?.role === 'owner' || staff?.role === 'manager') && (
               <button
                 type="button"
-                onClick={() => void handleCloseSession(false)}
-                className="w-full min-h-[44px] rounded-lg border border-error text-error text-xs font-semibold hover:bg-error-container/30"
+                onClick={() => void handleCloseSession(true)}
+                className="w-full min-h-[40px] rounded-lg bg-error text-on-error text-xs font-semibold hover:opacity-95"
               >
-                Close Session &amp; Free Table
+                Force Close Session (Override)
               </button>
-              {(staff?.role === 'owner' || staff?.role === 'manager') && (
-                <button
-                  type="button"
-                  onClick={() => void handleCloseSession(true)}
-                  className="w-full min-h-[40px] rounded-lg bg-error text-on-error text-xs font-semibold hover:opacity-95"
-                >
-                  Force Close Session (Override)
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </div>
       )}
