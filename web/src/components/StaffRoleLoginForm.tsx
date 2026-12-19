@@ -165,18 +165,13 @@ export function StaffRoleLoginForm({
         className={`w-full max-w-md rounded-2xl p-7 border space-y-6 ${theme.cardBg}`}
       >
         <div className="text-center space-y-2.5">
-          <div className="flex items-center justify-center gap-2.5">
-            <div className="w-12 h-12 rounded-xl bg-white border border-outline-variant/60 p-0.5 overflow-hidden flex items-center justify-center shadow-sm">
+          <div className="flex items-center justify-center">
+            <div className="w-14 h-14 rounded-xl bg-white border border-outline-variant/60 p-0.5 overflow-hidden flex items-center justify-center shadow-sm">
               <img
                 src="/logo.jpg"
                 alt="Mogal Mangalam"
                 className="w-full h-full object-contain rounded-lg"
               />
-            </div>
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${theme.iconBg}`}
-            >
-              <span className="material-symbols-outlined text-[22px]">{icon}</span>
             </div>
           </div>
           <div>
