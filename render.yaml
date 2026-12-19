@@ -26,9 +26,9 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://dine-in-ankit-2523.vercel.app
+        value: https://mogal-mangalam.vercel.app,https://dine-in-ankit-2523.vercel.app
       - key: QR_BASE_URL
-        value: https://dine-in-ankit-2523.vercel.app
+        value: https://mogal-mangalam.vercel.app
       - key: WHATSAPP_PROVIDER
         value: mock
 
