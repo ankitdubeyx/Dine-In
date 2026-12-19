@@ -34,6 +34,9 @@ export default function CustomerMenuPage() {
   const [dietFilter, setDietFilter] = useState<'all' | VegTag>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
+  const [collapsedCategories, setCollapsedCategories] = useState<
+    Record<string, boolean>
+  >({});
   const [showWelcome, setShowWelcome] = useState(false);
   const [welcomeFading, setWelcomeFading] = useState(false);
 
@@ -373,10 +376,41 @@ export default function CustomerMenuPage() {
 
           {filteredCategories.length > 1 && (
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const allCollapsed = filteredCategories.every(
+                    (c) => collapsedCategories[c.id],
+                  );
+                  if (allCollapsed) {
+                    setCollapsedCategories({});
+                  } else {
+                    const next: Record<string, boolean> = {};
+                    for (const c of filteredCategories) next[c.id] = true;
+                    setCollapsedCategories(next);
+                  }
+                }}
+                className="px-3.5 py-2 rounded-full bg-on-surface text-on-primary text-xs font-semibold shrink-0 flex items-center gap-1 hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  {filteredCategories.every((c) => collapsedCategories[c.id])
+                    ? 'unfold_more'
+                    : 'unfold_less'}
+                </span>
+                {filteredCategories.every((c) => collapsedCategories[c.id])
+                  ? 'Show All'
+                  : 'Collapse All'}
+              </button>
               {filteredCategories.map((cat) => (
                 <a
                   key={cat.id}
                   href={`#cat-${cat.id}`}
+                  onClick={() =>
+                    setCollapsedCategories((prev) => ({
+                      ...prev,
+                      [cat.id]: false,
+                    }))
+                  }
                   className="px-3.5 py-2 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold shrink-0 hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors"
                 >
                   {cat.name}
@@ -395,24 +429,45 @@ export default function CustomerMenuPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {filteredCategories.map((category) => (
-              <section
-                key={category.id}
-                id={`cat-${category.id}`}
-                className="space-y-3 scroll-mt-20"
-              >
-                <div>
-                  <h2 className="font-display text-lg font-bold text-on-surface">
-                    {category.name}
-                  </h2>
-                  {category.description && (
-                    <p className="text-xs text-on-surface-variant">
-                      {category.description}
-                    </p>
-                  )}
-                </div>
+            {filteredCategories.map((category) => {
+              const isCollapsed = !!collapsedCategories[category.id];
+              return (
+                <section
+                  key={category.id}
+                  id={`cat-${category.id}`}
+                  className="space-y-3 scroll-mt-20"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedCategories((prev) => ({
+                        ...prev,
+                        [category.id]: !prev[category.id],
+                      }))
+                    }
+                    className="w-full flex items-center justify-between gap-3 text-left py-1 group cursor-pointer"
+                    aria-expanded={!isCollapsed}
+                  >
+                    <div>
+                      <h2 className="font-display text-lg font-bold text-on-surface flex items-center gap-2">
+                        {category.name}
+                        <span className="text-xs font-semibold text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">
+                          {category.items.length}
+                        </span>
+                      </h2>
+                      {category.description && (
+                        <p className="text-xs text-on-surface-variant">
+                          {category.description}
+                        </p>
+                      )}
+                    </div>
+                    <span className="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-transform">
+                      {isCollapsed ? 'expand_more' : 'expand_less'}
+                    </span>
+                  </button>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {!isCollapsed && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {category.items.map((item) => {
                     const qty = getItemQuantityInCart(item.id);
                     const hasCustomizations =
@@ -499,9 +554,11 @@ export default function CustomerMenuPage() {
                       </article>
                     );
                   })}
-                </div>
-              </section>
-            ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
           </div>
         )}
       </main>
