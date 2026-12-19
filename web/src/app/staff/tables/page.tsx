@@ -409,7 +409,7 @@ export default function StaffTablesGridPage() {
           </button>
         </div>
 
-        {error && (
+        {error && !activeTable && (
           <div className="p-3.5 rounded-xl bg-error-container text-on-error-container text-sm font-medium flex justify-between">
             <span>{error}</span>
             <button
@@ -730,7 +730,7 @@ export default function StaffTablesGridPage() {
               </button>
             </div>
 
-            {error && (
+            {error && !activeTable && (
               <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-medium">
                 {error}
               </div>
