@@ -13,6 +13,7 @@ describe('SessionsService', () => {
     restaurant: { findUnique: jest.Mock; findUniqueOrThrow: jest.Mock };
     table: {
       findFirst: jest.Mock;
+      findMany: jest.Mock;
       findUnique: jest.Mock;
       update: jest.Mock;
       updateMany: jest.Mock;
@@ -33,6 +34,7 @@ describe('SessionsService', () => {
       restaurant: { findUnique: jest.fn(), findUniqueOrThrow: jest.fn() },
       table: {
         findFirst: jest.fn(),
+        findMany: jest.fn(),
         findUnique: jest.fn(),
         update: jest.fn(),
         updateMany: jest.fn(),
@@ -163,34 +165,63 @@ describe('SessionsService', () => {
     });
   });
 
-  it('merges source table orders into target session with non-colliding roundNumbers', async () => {
-    prismaMock.table.findFirst.mockResolvedValue({
-      id: 't-2',
-      restaurantId: 'rest-1',
-      currentSessionId: 'sess-src',
-      currentSession: {
-        id: 'sess-src',
-        status: TableSessionStatus.active,
+  it('merges multiple source table orders into target session with non-colliding roundNumbers', async () => {
+    prismaMock.table.findMany.mockResolvedValue([
+      {
+        id: 't-2',
+        restaurantId: 'rest-1',
+        currentSessionId: 'sess-src-1',
+        currentSession: {
+          id: 'sess-src-1',
+          status: TableSessionStatus.active,
+        },
       },
-    });
+      {
+        id: 't-3',
+        restaurantId: 'rest-1',
+        currentSessionId: 'sess-src-2',
+        currentSession: {
+          id: 'sess-src-2',
+          status: TableSessionStatus.active,
+        },
+      },
+    ]);
     prismaMock.tableSession.findFirst.mockResolvedValue({
       id: 'sess-target',
       restaurantId: 'rest-1',
       status: TableSessionStatus.active,
       orders: [{ roundNumber: 1 }, { roundNumber: 2 }],
     });
-    prismaMock.order.findMany.mockResolvedValue([
-      { id: 'o-src-1', roundNumber: 1, status: OrderStatus.accepted },
-    ]);
+    prismaMock.order.findMany
+      .mockResolvedValueOnce([
+        { id: 'o-src-1', roundNumber: 1, status: OrderStatus.accepted },
+      ])
+      .mockResolvedValueOnce([
+        { id: 'o-src-2', roundNumber: 1, status: OrderStatus.accepted },
+      ]);
 
-    const res = await service.mergeTables('rest-1', 'waiter-1', 't-2', 'sess-target');
-    expect(res.movedOrdersCount).toBe(1);
+    const res = await service.mergeTables(
+      'rest-1',
+      'waiter-1',
+      ['t-2', 't-3'],
+      'sess-target',
+    );
+    expect(res.movedOrdersCount).toBe(2);
+    expect(res.sourceTableIds).toEqual(['t-2', 't-3']);
     expect(prismaMock.order.update).toHaveBeenCalledWith({
       where: { id: 'o-src-1' },
       data: { sessionId: 'sess-target', roundNumber: 3 },
     });
+    expect(prismaMock.order.update).toHaveBeenCalledWith({
+      where: { id: 'o-src-2' },
+      data: { sessionId: 'sess-target', roundNumber: 4 },
+    });
     expect(prismaMock.table.update).toHaveBeenCalledWith({
       where: { id: 't-2' },
+      data: { currentSessionId: 'sess-target' },
+    });
+    expect(prismaMock.table.update).toHaveBeenCalledWith({
+      where: { id: 't-3' },
       data: { currentSessionId: 'sess-target' },
     });
   });

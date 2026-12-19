@@ -175,10 +175,15 @@ export class SessionsController {
     @CurrentStaff() staff: AuthenticatedStaff,
     @Body() dto: MergeTablesDto,
   ) {
+    const sourceTableIds = dto.sourceTableIds?.length
+      ? dto.sourceTableIds
+      : dto.sourceTableId
+        ? [dto.sourceTableId]
+        : [];
     return this.sessionsService.mergeTables(
       staff.restaurantId,
       staff.id,
-      dto.sourceTableId,
+      sourceTableIds,
       dto.targetSessionId,
     );
   }

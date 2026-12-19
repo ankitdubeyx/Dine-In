@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 
 export class ResolveTableDto {
   @ApiProperty({ example: '4', description: 'Table number printed on table tent (e.g. 4 or T4)' })
@@ -33,9 +41,21 @@ export class MoveSessionDto {
 }
 
 export class MergeTablesDto {
-  @ApiProperty({ format: 'uuid', description: 'Source table ID to merge from' })
+  @ApiPropertyOptional({ format: 'uuid', description: 'Single source table ID to merge from' })
+  @IsOptional()
   @IsUUID()
-  sourceTableId!: string;
+  sourceTableId?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description: 'Multiple source table IDs to merge into the target session',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsUUID(undefined, { each: true })
+  sourceTableIds?: string[];
 
   @ApiProperty({ format: 'uuid', description: 'Target active/pending session ID' })
   @IsUUID()

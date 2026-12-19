@@ -70,7 +70,7 @@ export default function StaffTablesGridPage() {
   // Move / Merge modals
   const [moveFromTable, setMoveFromTable] = useState<TableRecord | null>(null);
   const [moveTargetId, setMoveTargetId] = useState('');
-  const [mergeSourceId, setMergeSourceId] = useState('');
+  const [mergeSourceIds, setMergeSourceIds] = useState<string[]>([]);
   const [mergeTargetSessionId, setMergeTargetSessionId] = useState('');
   const [showMergeModal, setShowMergeModal] = useState(false);
 
@@ -213,18 +213,21 @@ export default function StaffTablesGridPage() {
   };
 
   const handleMergeTables = async () => {
-    if (!mergeSourceId || !mergeTargetSessionId) return;
+    if (mergeSourceIds.length === 0 || !mergeTargetSessionId) {
+      setError('Select at least one table to merge and a target session.');
+      return;
+    }
     try {
       await apiFetch('/tables/merge', {
         method: 'POST',
         useStaffAuth: true,
         body: JSON.stringify({
-          sourceTableId: mergeSourceId,
+          sourceTableIds: mergeSourceIds,
           targetSessionId: mergeTargetSessionId,
         }),
       });
       setShowMergeModal(false);
-      setMergeSourceId('');
+      setMergeSourceIds([]);
       setMergeTargetSessionId('');
       await loadTables();
     } catch (err) {
@@ -571,28 +574,20 @@ export default function StaffTablesGridPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold mb-1">
-                  Source Table
-                </label>
-                <select
-                  value={mergeSourceId}
-                  onChange={(e) => setMergeSourceId(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-outline-variant text-sm"
-                >
-                  <option value="">Select table to merge from...</option>
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Table {t.number} ({t.liveStatus})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">
                   Target Active Session
                 </label>
                 <select
                   value={mergeTargetSessionId}
-                  onChange={(e) => setMergeTargetSessionId(e.target.value)}
+                  onChange={(e) => {
+                    const targetId = e.target.value;
+                    setMergeTargetSessionId(targetId);
+                    setMergeSourceIds((prev) =>
+                      prev.filter((id) => {
+                        const tbl = tables.find((t) => t.id === id);
+                        return tbl?.currentSessionId !== targetId;
+                      }),
+                    );
+                  }}
                   className="w-full h-11 px-3 rounded-lg border border-outline-variant text-sm"
                 >
                   <option value="">Select target table session...</option>
@@ -602,6 +597,62 @@ export default function StaffTablesGridPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold">
+                    Select Tables to Merge Into Target ({mergeSourceIds.length} selected)
+                  </label>
+                  {mergeSourceIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setMergeSourceIds([])}
+                      className="text-[11px] font-semibold text-primary hover:underline"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1">
+                  {tables
+                    .filter(
+                      (t) =>
+                        !mergeTargetSessionId ||
+                        t.currentSessionId !== mergeTargetSessionId,
+                    )
+                    .map((t) => {
+                      const checked = mergeSourceIds.includes(t.id);
+                      return (
+                        <label
+                          key={t.id}
+                          className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                            checked
+                              ? 'border-primary bg-primary-fixed/40 font-semibold'
+                              : 'border-outline-variant hover:bg-surface-container-low'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              setMergeSourceIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, t.id]
+                                  : prev.filter((id) => id !== t.id),
+                              );
+                            }}
+                            className="w-4 h-4 rounded text-primary focus:ring-primary"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate">Table {t.number}</div>
+                            <div className="text-[10px] text-on-surface-variant capitalize">
+                              {t.liveStatus.replace('_', ' ')}
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                </div>
               </div>
             </div>
             <div className="flex justify-end gap-2">
@@ -614,10 +665,11 @@ export default function StaffTablesGridPage() {
               </button>
               <button
                 type="button"
+                disabled={mergeSourceIds.length === 0 || !mergeTargetSessionId}
                 onClick={() => void handleMergeTables()}
-                className="min-h-[40px] px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold"
+                className="min-h-[40px] px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50"
               >
-                Merge
+                Merge {mergeSourceIds.length > 0 ? `(${mergeSourceIds.length})` : ''}
               </button>
             </div>
           </div>

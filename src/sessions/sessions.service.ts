@@ -475,12 +475,26 @@ export class SessionsService {
   async mergeTables(
     restaurantId: string,
     actorId: string,
-    sourceTableId: string,
+    sourceTableIdsInput: string | string[],
     targetSessionId: string,
   ) {
-    const [sourceTable, targetSession] = await Promise.all([
-      this.prisma.table.findFirst({
-        where: { id: sourceTableId, restaurantId, isActive: true },
+    const sourceTableIds = [
+      ...new Set(
+        Array.isArray(sourceTableIdsInput)
+          ? sourceTableIdsInput
+          : [sourceTableIdsInput],
+      ),
+    ];
+
+    if (sourceTableIds.length === 0) {
+      throw new BadRequestException(
+        'Provide at least one source table ID to merge',
+      );
+    }
+
+    const [sourceTables, targetSession] = await Promise.all([
+      this.prisma.table.findMany({
+        where: { id: { in: sourceTableIds }, restaurantId, isActive: true },
         include: { currentSession: true },
       }),
       this.prisma.tableSession.findFirst({
@@ -489,7 +503,7 @@ export class SessionsService {
       }),
     ]);
 
-    if (!sourceTable) {
+    if (sourceTables.length !== sourceTableIds.length) {
       throw new NotFoundException('Active source table not found');
     }
     if (!targetSession || targetSession.status === TableSessionStatus.closed) {
@@ -505,28 +519,35 @@ export class SessionsService {
       );
     }
 
-    if (sourceTable.currentSessionId === targetSessionId) {
+    const tablesToMerge = sourceTables.filter(
+      (t) => t.currentSessionId !== targetSessionId,
+    );
+
+    if (tablesToMerge.length === 0) {
       return {
-        sourceTableId,
+        sourceTableId: sourceTableIds[0],
+        sourceTableIds,
         targetSessionId,
         movedOrdersCount: 0,
       };
     }
 
-    const sourceSession =
-      sourceTable.currentSession &&
-      sourceTable.currentSession.status !== TableSessionStatus.closed
-        ? sourceTable.currentSession
-        : null;
+    for (const sourceTable of tablesToMerge) {
+      const sourceSession =
+        sourceTable.currentSession &&
+        sourceTable.currentSession.status !== TableSessionStatus.closed
+          ? sourceTable.currentSession
+          : null;
 
-    if (
-      sourceSession &&
-      (sourceSession.status === TableSessionStatus.paid ||
-        sourceSession.status === TableSessionStatus.bill_requested)
-    ) {
-      throw new BadRequestException(
-        'Cannot merge a source table whose session is already billed or paid',
-      );
+      if (
+        sourceSession &&
+        (sourceSession.status === TableSessionStatus.paid ||
+          sourceSession.status === TableSessionStatus.bill_requested)
+      ) {
+        throw new BadRequestException(
+          'Cannot merge a source table whose session is already billed or paid',
+        );
+      }
     }
 
     const movedOrdersCount = await this.prisma.$transaction(async (tx) => {
@@ -536,56 +557,66 @@ export class SessionsService {
           (max, o) => Math.max(max, o.roundNumber),
           0,
         ) + 1;
+      let promoteTargetToActive = false;
+      const mergedSourceSessionIds: string[] = [];
 
-      if (sourceSession) {
-        const sourceOrders = await tx.order.findMany({
-          where: { sessionId: sourceSession.id },
-          orderBy: [{ roundNumber: 'asc' }],
-        });
+      for (const sourceTable of tablesToMerge) {
+        const sourceSession =
+          sourceTable.currentSession &&
+          sourceTable.currentSession.status !== TableSessionStatus.closed
+            ? sourceTable.currentSession
+            : null;
 
-        let hasAcceptedOrder = false;
-        for (const order of sourceOrders) {
-          if (
-            order.status === OrderStatus.accepted ||
-            order.status === OrderStatus.preparing ||
-            order.status === OrderStatus.served
-          ) {
-            hasAcceptedOrder = true;
+        if (sourceSession) {
+          mergedSourceSessionIds.push(sourceSession.id);
+          const sourceOrders = await tx.order.findMany({
+            where: { sessionId: sourceSession.id },
+            orderBy: [{ roundNumber: 'asc' }],
+          });
+
+          for (const order of sourceOrders) {
+            if (
+              order.status === OrderStatus.accepted ||
+              order.status === OrderStatus.preparing ||
+              order.status === OrderStatus.served
+            ) {
+              promoteTargetToActive = true;
+            }
+            await tx.order.update({
+              where: { id: order.id },
+              data: {
+                sessionId: targetSessionId,
+                roundNumber: nextRound,
+              },
+            });
+            nextRound += 1;
+            moved += 1;
           }
-          await tx.order.update({
-            where: { id: order.id },
+
+          await tx.tableSession.update({
+            where: { id: sourceSession.id },
             data: {
-              sessionId: targetSessionId,
-              roundNumber: nextRound,
+              status: TableSessionStatus.closed,
+              closedAt: new Date(),
             },
           });
-          nextRound += 1;
-          moved += 1;
         }
 
-        await tx.tableSession.update({
-          where: { id: sourceSession.id },
-          data: {
-            status: TableSessionStatus.closed,
-            closedAt: new Date(),
-          },
+        await tx.table.update({
+          where: { id: sourceTable.id },
+          data: { currentSessionId: targetSessionId },
         });
-
-        if (
-          hasAcceptedOrder &&
-          targetSession.status === TableSessionStatus.pending
-        ) {
-          await tx.tableSession.update({
-            where: { id: targetSessionId },
-            data: { status: TableSessionStatus.active },
-          });
-        }
       }
 
-      await tx.table.update({
-        where: { id: sourceTableId },
-        data: { currentSessionId: targetSessionId },
-      });
+      if (
+        promoteTargetToActive &&
+        targetSession.status === TableSessionStatus.pending
+      ) {
+        await tx.tableSession.update({
+          where: { id: targetSessionId },
+          data: { status: TableSessionStatus.active },
+        });
+      }
 
       await this.auditService.log(
         {
@@ -595,8 +626,8 @@ export class SessionsService {
           entity: 'table_session',
           entityId: targetSessionId,
           after: {
-            sourceTableId,
-            sourceSessionId: sourceSession?.id ?? null,
+            sourceTableIds: tablesToMerge.map((t) => t.id),
+            sourceSessionIds: mergedSourceSessionIds,
             movedOrdersCount: moved,
           },
         },
@@ -606,18 +637,21 @@ export class SessionsService {
       return moved;
     });
 
-    this.realtime.emitToStaff(restaurantId, 'table.status_changed', {
-      tableId: sourceTableId,
-      sessionId: targetSessionId,
-      liveStatus: 'occupied',
-    });
+    for (const sourceTable of tablesToMerge) {
+      this.realtime.emitToStaff(restaurantId, 'table.status_changed', {
+        tableId: sourceTable.id,
+        sessionId: targetSessionId,
+        liveStatus: 'occupied',
+      });
+    }
     this.realtime.emitToStaff(restaurantId, 'session.updated', {
       sessionId: targetSessionId,
-      mergedTableId: sourceTableId,
+      mergedTableIds: tablesToMerge.map((t) => t.id),
     });
 
     return {
-      sourceTableId,
+      sourceTableId: sourceTableIds[0],
+      sourceTableIds,
       targetSessionId,
       movedOrdersCount,
     };
