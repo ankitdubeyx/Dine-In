@@ -276,29 +276,6 @@ export function StaffRoleLoginForm({
             </span>
           </button>
         </form>
-
-        <div
-          className={`pt-4 border-t flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs ${theme.footerBorder} ${theme.mutedText}`}
-        >
-          <Link href="/customer/login" className={theme.footerLink}>
-            Customer Check-In
-          </Link>
-          {variant !== 'admin' && (
-            <Link href="/admin/login" className={theme.footerLink}>
-              Admin Login
-            </Link>
-          )}
-          {variant !== 'kitchen' && (
-            <Link href="/kitchen/login" className={theme.footerLink}>
-              Kitchen Login
-            </Link>
-          )}
-          {variant !== 'staff' && (
-            <Link href="/staff/login" className={theme.footerLink}>
-              Waiter / Staff
-            </Link>
-          )}
-        </div>
       </div>
     </main>
   );
