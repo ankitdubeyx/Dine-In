@@ -72,7 +72,7 @@ export function clearCart(slug: string, qrToken: string): void {
 export function getStaffAuth(): StoredStaffAuth | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(STAFF_AUTH_KEY);
+    const raw = window.sessionStorage.getItem(STAFF_AUTH_KEY);
     return raw ? (JSON.parse(raw) as StoredStaffAuth) : null;
   } catch {
     return null;
@@ -81,12 +81,12 @@ export function getStaffAuth(): StoredStaffAuth | null {
 
 export function saveStaffAuth(auth: StoredStaffAuth): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(auth));
+  window.sessionStorage.setItem(STAFF_AUTH_KEY, JSON.stringify(auth));
 }
 
 export function clearStaffAuth(): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.removeItem(STAFF_AUTH_KEY);
+  window.sessionStorage.removeItem(STAFF_AUTH_KEY);
 }
 
 export function getLoginPathForRole(role?: StaffRole | null): string {
