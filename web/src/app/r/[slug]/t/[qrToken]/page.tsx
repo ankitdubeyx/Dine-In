@@ -8,8 +8,10 @@ import { ItemCustomizationSheet } from '@/components/ItemCustomizationSheet';
 import { VegBadge } from '@/components/VegBadge';
 import { ApiError, apiFetch } from '@/lib/api';
 import {
+  clearCart,
   formatInr,
   getCart,
+  getCustomerSession,
   saveCart,
   saveCustomerSession,
 } from '@/lib/storage';
@@ -76,6 +78,10 @@ export default function CustomerMenuPage() {
         if (!active) return;
         setScanData(scan);
         setMenuData(menu);
+        const prevSess = getCustomerSession(slug, qrToken);
+        if (!scan.session || (prevSess && prevSess.sessionId !== scan.session.id)) {
+          clearCart(slug, qrToken);
+        }
         if (scan.session) {
           saveCustomerSession({
             sessionId: scan.session.id,
@@ -88,7 +94,7 @@ export default function CustomerMenuPage() {
             qrToken,
           });
         }
-        setCart(getCart(slug, qrToken));
+        setCart(scan.session ? getCart(slug, qrToken) : []);
       })
       .catch((err) => {
         if (!active) return;

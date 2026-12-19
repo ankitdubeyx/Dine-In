@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { CustomerHeader } from '@/components/CustomerHeader';
-import { API_BASE_URL, ApiError, apiDownloadBlob, apiFetch } from '@/lib/api';
+import { API_BASE_URL, ApiError, apiFetch } from '@/lib/api';
 import {
   formatInr,
   getCustomerSession,
@@ -20,16 +20,6 @@ export default function CustomerBillPage() {
   const [bill, setBill] = useState<BillResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const [phone, setPhone] = useState('');
-  const [consent, setConsent] = useState(false);
-  const [sendingWa, setSendingWa] = useState(false);
-  const [waResult, setWaResult] = useState<{
-    waMeUrl: string;
-    pdfDownloadUrl: string;
-    status: string;
-  } | null>(null);
-  const [waMessage, setWaMessage] = useState<string | null>(null);
 
   const loadBill = useCallback(async (sess: StoredCustomerSession) => {
     try {
@@ -65,84 +55,6 @@ export default function CustomerBillPage() {
 
     return () => es.close();
   }, [slug, qrToken, loadBill]);
-
-  const handleDownloadPdf = async () => {
-    if (!session) return;
-    try {
-      const blob = await apiDownloadBlob(
-        `/sessions/${session.sessionId}/bill/pdf`,
-        { sessionToken: session.sessionToken },
-      );
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = bill?.invoiceNumber
-        ? `invoice-${bill.invoiceNumber.replace('/', '-')}.pdf`
-        : `bill-table-${session.tableNumber}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'PDF download failed');
-    }
-  };
-
-  const handleSendWhatsapp = async () => {
-    if (!session) return;
-    setWaMessage(null);
-    setError(null);
-    if (!phone.trim() || !consent) {
-      setWaMessage(
-        'Please enter your mobile number and tick the consent checkbox.',
-      );
-      return;
-    }
-
-    setSendingWa(true);
-    try {
-      await apiFetch(`/sessions/${session.sessionId}/phone`, {
-        method: 'POST',
-        sessionToken: session.sessionToken,
-        body: JSON.stringify({ phone: phone.trim(), whatsappConsent: true }),
-      });
-
-      const res = await apiFetch<{
-        waMeUrl: string;
-        pdfDownloadUrl: string;
-        status: string;
-      }>(`/sessions/${session.sessionId}/send-bill-whatsapp`, {
-        method: 'POST',
-        sessionToken: session.sessionToken,
-      });
-      setWaResult(res);
-      setWaMessage('Bill queued for WhatsApp delivery!');
-    } catch (err) {
-      setWaMessage(
-        err instanceof ApiError
-          ? err.message
-          : 'Could not send bill to WhatsApp',
-      );
-    } finally {
-      setSendingWa(false);
-    }
-  };
-
-  const handleDeletePhone = async () => {
-    if (!session) return;
-    try {
-      await apiFetch(`/sessions/${session.sessionId}/phone`, {
-        method: 'DELETE',
-        sessionToken: session.sessionToken,
-      });
-      setPhone('');
-      setConsent(false);
-      setWaResult(null);
-      setWaMessage('Your phone number has been deleted per DPDP Act 2023.');
-    } catch (err) {
-      setWaMessage(
-        err instanceof ApiError ? err.message : 'Failed to delete phone data',
-      );
-    }
-  };
 
   const isPaid = bill?.status === 'paid' || bill?.status === 'closed';
 

@@ -8,7 +8,7 @@ export default function AdminLoginPage() {
       variant="admin"
       badgeLabel="Owner & Manager Console"
       title="Admin Login"
-      subtitle="Manage floor tables, billing counter, QR sheets, menu controls, and sales reports."
+      subtitle="Manage floor tables, billing counter, menu controls, and sales reports."
       icon="admin_panel_settings"
       identifierPlaceholder="owner@mogalmangalam.in or 9876543210"
       submitLabel="Enter Admin Console"

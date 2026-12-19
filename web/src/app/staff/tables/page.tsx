@@ -89,7 +89,7 @@ export default function StaffTablesGridPage() {
   const [discountValue, setDiscountValue] = useState('');
   const [discountReason, setDiscountReason] = useState('');
 
-  const loadTables = useCallback(async () => {
+  const loadTables = useCallback(async (): Promise<TableRecord[]> => {
     try {
       const [tbls, rest] = await Promise.all([
         apiFetch<TableRecord[]>('/tables', { useStaffAuth: true }),
@@ -100,12 +100,14 @@ export default function StaffTablesGridPage() {
       setTables(tbls);
       setIsOpen(rest.isOpen);
       setAcceptingOrders(rest.acceptingOrders);
+      return tbls;
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         router.push('/admin/login');
-        return;
+        return [];
       }
       setError(err instanceof ApiError ? err.message : 'Failed to load tables');
+      return [];
     }
   }, [router]);
 
@@ -413,7 +415,10 @@ export default function StaffTablesGridPage() {
 
           <button
             type="button"
-            onClick={() => setShowMergeModal(true)}
+            onClick={() => {
+              setError(null);
+              setShowMergeModal(true);
+            }}
             className="min-h-[42px] px-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-semibold flex items-center gap-1.5"
           >
             <span className="material-symbols-outlined text-[18px]">
@@ -423,7 +428,7 @@ export default function StaffTablesGridPage() {
           </button>
         </div>
 
-        {error && !activeTable && (
+        {error && !activeTable && !moveFromTable && !showMergeModal && !orderForTable && (
           <div className="p-3.5 rounded-xl bg-error-container text-on-error-container text-sm font-medium flex justify-between">
             <span>{error}</span>
             <button
@@ -436,7 +441,7 @@ export default function StaffTablesGridPage() {
           </div>
         )}
 
-        {actionMsg && (
+        {actionMsg && !activeTable && (
           <div className="p-3.5 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-sm font-medium flex justify-between">
             <span>{actionMsg}</span>
             <button
@@ -534,6 +539,11 @@ export default function StaffTablesGridPage() {
             <h3 className="font-display text-lg font-bold">
               Move Table {moveFromTable.number} Session
             </h3>
+            {error && (
+              <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-medium">
+                {error}
+              </div>
+            )}
             <select
               value={moveTargetId}
               onChange={(e) => setMoveTargetId(e.target.value)}
@@ -571,6 +581,11 @@ export default function StaffTablesGridPage() {
         <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center px-4">
           <div className="w-full max-w-md bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant space-y-4">
             <h3 className="font-display text-lg font-bold">Merge Tables</h3>
+            {error && (
+              <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-medium">
+                {error}
+              </div>
+            )}
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold mb-1">
@@ -793,7 +808,7 @@ export default function StaffTablesGridPage() {
               </button>
             </div>
 
-            {error && !activeTable && (
+            {error && (
               <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-medium">
                 {error}
               </div>
@@ -838,12 +853,15 @@ export default function StaffTablesGridPage() {
                                 method: 'POST',
                                 useStaffAuth: true,
                               });
+                              const refreshed = await loadTables();
                               if (activeTable) {
-                                await loadSessionDrawer(activeTable);
+                                const updated =
+                                  refreshed.find((t) => t.id === activeTable.id) ??
+                                  activeTable;
+                                await loadSessionDrawer(updated);
                               }
-                              await loadTables();
                             } catch (err) {
-                              setActionMsg(
+                              setError(
                                 err instanceof ApiError
                                   ? err.message
                                   : 'Failed to accept order',
@@ -865,12 +883,15 @@ export default function StaffTablesGridPage() {
                                   reason: 'Rejected from POS',
                                 }),
                               });
+                              const refreshed = await loadTables();
                               if (activeTable) {
-                                await loadSessionDrawer(activeTable);
+                                const updated =
+                                  refreshed.find((t) => t.id === activeTable.id) ??
+                                  activeTable;
+                                await loadSessionDrawer(updated);
                               }
-                              await loadTables();
                             } catch (err) {
-                              setActionMsg(
+                              setError(
                                 err instanceof ApiError
                                   ? err.message
                                   : 'Failed to reject order',

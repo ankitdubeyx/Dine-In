@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 const PORTALS = [
   {
-    href: '/customer/login',
+    href: '/r/customer',
     icon: 'qr_code_scanner',
     title: 'Customer Check-In',
     subtitle: 'Enter your table number to view menu, order, and pay at counter',
@@ -13,7 +13,7 @@ const PORTALS = [
     href: '/admin/login',
     icon: 'admin_panel_settings',
     title: 'Admin & Manager Login',
-    subtitle: 'Tables, counter billing, GST discounts, QR sheets & reports',
+    subtitle: 'Tables, counter billing, GST discounts, menu controls & reports',
     badge: 'Owner / Manager',
     primary: false,
   },
