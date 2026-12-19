@@ -200,42 +200,6 @@ export default function CustomerBillPage() {
               </div>
             </section>
 
-            {/* Restaurant GSTIN & FSSAI */}
-            <section className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/70 shadow-sm space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-lg font-bold text-on-surface">
-                    {bill.restaurant.name}
-                  </h2>
-                  {bill.restaurant.address && (
-                    <p className="text-xs text-on-surface-variant mt-0.5">
-                      {bill.restaurant.address}
-                    </p>
-                  )}
-                </div>
-                {bill.invoiceNumber && (
-                  <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold tabular-nums shrink-0">
-                    {bill.invoiceNumber}
-                  </span>
-                )}
-              </div>
-
-              <div className="pt-3 border-t border-outline-variant/50 grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span className="text-outline block font-semibold">GSTIN</span>
-                  <span className="tabular-nums font-medium text-on-surface">
-                    {bill.restaurant.gstin ?? 'N/A'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-outline block font-semibold">FSSAI</span>
-                  <span className="tabular-nums font-medium text-on-surface">
-                    {bill.restaurant.fssaiNumber ?? 'N/A'}
-                  </span>
-                </div>
-              </div>
-            </section>
-
             {/* Itemised Bill */}
             <section className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/70 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
