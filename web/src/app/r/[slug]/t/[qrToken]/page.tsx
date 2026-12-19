@@ -502,21 +502,7 @@ export default function CustomerMenuPage() {
                           )}
                         </div>
 
-                        <div className="flex flex-col items-center justify-between gap-2 shrink-0 w-[96px]">
-                          {item.imageUrl ? (
-                            <img
-                              src={item.imageUrl}
-                              alt={item.name}
-                              className="w-[88px] h-[88px] rounded-xl object-cover border border-outline-variant/40"
-                            />
-                          ) : (
-                            <div className="w-[88px] h-[64px] rounded-xl bg-surface-container flex items-center justify-center text-outline">
-                              <span className="material-symbols-outlined">
-                                dinner_dining
-                              </span>
-                            </div>
-                          )}
-
+                        <div className="flex flex-col items-center justify-center shrink-0 w-[88px]">
                           {canOrder && (
                             <>
                               {qty === 0 ? (
