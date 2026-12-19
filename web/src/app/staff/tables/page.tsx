@@ -730,6 +730,17 @@ export default function StaffTablesGridPage() {
               </button>
             </div>
 
+            {error && (
+              <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-medium">
+                {error}
+              </div>
+            )}
+            {actionMsg && (
+              <div className="p-3 rounded-xl bg-primary-fixed text-on-primary-fixed text-xs font-medium">
+                {actionMsg}
+              </div>
+            )}
+
             <div className="space-y-2">
               <h4 className="font-display text-sm font-bold">Orders</h4>
               {sessionOrders.length === 0 ? (
