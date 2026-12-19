@@ -24,10 +24,10 @@ async function main(): Promise<void> {
     create: {
       name: 'Mogal Mangalam',
       slug: 'mogal-mangalam',
-      address: 'Ormanjhi, Ranchi, Jharkhand 835219',
+      address: 'Opp. Calcutta Public School, Ormanjhi, Ranchi, Jharkhand 835219',
       gstin: '29ABCDE1234F1Z5',
       fssaiNumber: '11223344556677',
-      phone: '+919876543210',
+      phone: '+917004066125',
       logoUrl: '/logo.jpg',
       isOpen: true,
       acceptingOrders: true,
@@ -35,7 +35,7 @@ async function main(): Promise<void> {
         defaultGstRate: 5,
         serviceChargeEnabled: false,
         serviceChargePercent: 0,
-        pricesIncludeTax: false,
+        pricesIncludeTax: true,
         sessionOpenMode: 'first_scan_pending',
         rotateTokenOnClose: false,
         timings: {

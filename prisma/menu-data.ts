@@ -640,9 +640,80 @@ export const RESTAURANT_MENU_CATEGORIES: SeedCategory[] = [
     ],
   },
   {
+    name: 'Aloo, Bhujia & Palak',
+    description: 'Homestyle potato, crispy bhujia & spinach specialties',
+    sortOrder: 19,
+    items: [
+      {
+        name: 'Aloo (Jeera / Do Pyaza / Dum / Palak / Matar / Gobhi)',
+        priceRupees: 129,
+        vegTag: VegTag.veg,
+        variants: CHOICE_VARIANTS([
+          'Aloo Jeera',
+          'Aloo Do Pyaza',
+          'Aloo Dum',
+          'Aloo Palak',
+          'Aloo Matar',
+          'Aloo Gobhi',
+        ]),
+      },
+      {
+        name: 'Bhujia (Aloo / Gobhi / Patal / Bhindi)',
+        priceRupees: 129,
+        vegTag: VegTag.veg,
+        variants: CHOICE_VARIANTS([
+          'Aloo Bhujia',
+          'Gobhi Bhujia',
+          'Patal Bhujia',
+          'Bhindi Bhujia',
+        ]),
+      },
+      {
+        name: 'Palak (Corn / Matar / Paneer)',
+        priceRupees: 199,
+        vegTag: VegTag.veg,
+        variants: CHOICE_VARIANTS(['Palak Corn', 'Palak Matar', 'Palak Paneer']),
+      },
+    ],
+  },
+  {
+    name: 'Paneer Main Course',
+    description: 'Rich cottage cheese gravies & classics',
+    sortOrder: 20,
+    items: [
+      { name: 'Matar Paneer', priceRupees: 199, vegTag: VegTag.veg },
+      {
+        name: 'Paneer Do Pyaza / Kadhai (Spicy)',
+        priceRupees: 239,
+        vegTag: VegTag.veg,
+        supportsSpiceLevel: true,
+        variants: CHOICE_VARIANTS(['Paneer Do Pyaza', 'Paneer Kadhai (Spicy)']),
+      },
+      { name: 'Paneer Keema', priceRupees: 249, vegTag: VegTag.veg },
+      {
+        name: 'Paneer Lababdar / Chatpata',
+        priceRupees: 249,
+        vegTag: VegTag.veg,
+        variants: CHOICE_VARIANTS(['Lababdar', 'Chatpata']),
+      },
+      { name: 'Shahi Paneer', priceRupees: 269, vegTag: VegTag.veg },
+      {
+        name: 'Paneer Butter Masala / Masala',
+        priceRupees: 119,
+        vegTag: VegTag.veg,
+        variants: [
+          { name: 'Half (Butter Masala)', priceDeltaPaise: 0 },
+          { name: 'Half (Masala)', priceDeltaPaise: 0 },
+          { name: 'Full (Butter Masala)', priceDeltaPaise: 10000 },
+          { name: 'Full (Masala)', priceDeltaPaise: 10000 },
+        ],
+      },
+    ],
+  },
+  {
     name: 'Egg & Chicken Main Course',
     description: 'Homestyle egg & chicken gravies',
-    sortOrder: 19,
+    sortOrder: 21,
     items: [
       {
         name: 'Omlet / Bhurji',
@@ -740,7 +811,7 @@ export const RESTAURANT_MENU_CATEGORIES: SeedCategory[] = [
   {
     name: 'Special Chicken, Mutton & Kofta',
     description: 'Chef special chicken dishes, mutton corner & koftas',
-    sortOrder: 20,
+    sortOrder: 22,
     items: [
       { name: 'Chicken Angara', priceRupees: 385, vegTag: VegTag.non_veg, supportsSpiceLevel: true },
       { name: 'Chicken Murgh Musallam', priceRupees: 385, vegTag: VegTag.non_veg },
@@ -772,7 +843,7 @@ export const RESTAURANT_MENU_CATEGORIES: SeedCategory[] = [
   {
     name: 'Thali',
     description: 'Complete Indian platter meal',
-    sortOrder: 21,
+    sortOrder: 23,
     items: [
       {
         name: 'Special Veg Thali',
@@ -786,7 +857,7 @@ export const RESTAURANT_MENU_CATEGORIES: SeedCategory[] = [
   {
     name: 'Sweets & Desserts',
     description: 'Traditional & baked desserts',
-    sortOrder: 22,
+    sortOrder: 24,
     items: [
       { name: 'Hot Gulab Jamun', priceRupees: 30, vegTag: VegTag.veg },
       { name: 'Hot Gulab Jamun with Ice Cream', priceRupees: 50, vegTag: VegTag.veg },
