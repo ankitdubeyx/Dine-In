@@ -35,7 +35,7 @@ async function main(): Promise<void> {
         defaultGstRate: 5,
         serviceChargeEnabled: false,
         serviceChargePercent: 0,
-        pricesIncludeTax: true,
+        pricesIncludeTax: false,
         sessionOpenMode: 'first_scan_pending',
         rotateTokenOnClose: false,
         timings: {
