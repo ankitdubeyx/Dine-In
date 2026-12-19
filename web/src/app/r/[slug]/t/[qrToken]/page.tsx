@@ -34,6 +34,31 @@ export default function CustomerMenuPage() {
   const [dietFilter, setDietFilter] = useState<'all' | VegTag>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [welcomeFading, setWelcomeFading] = useState(false);
+
+  useEffect(() => {
+    if (!scanData) return;
+    const storageKey = `mm_welcome_${slug}_${qrToken}`;
+    if (typeof window !== 'undefined' && window.sessionStorage.getItem(storageKey)) {
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(storageKey, '1');
+    }
+    setShowWelcome(true);
+    const fadeTimer = window.setTimeout(() => setWelcomeFading(true), 2000);
+    const hideTimer = window.setTimeout(() => setShowWelcome(false), 2500);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [scanData, slug, qrToken]);
+
+  const dismissWelcome = () => {
+    setWelcomeFading(true);
+    window.setTimeout(() => setShowWelcome(false), 300);
+  };
 
   useEffect(() => {
     let active = true;
@@ -219,6 +244,43 @@ export default function CustomerMenuPage() {
 
   return (
     <div className="min-h-screen bg-background pb-28">
+      {showWelcome && (
+        <div
+          className={`fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-6 transition-opacity duration-500 ${
+            welcomeFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Welcome to ${scanData.restaurant.name}`}
+        >
+          <div className="max-w-sm w-full bg-surface border border-outline/30 rounded-3xl p-8 text-center shadow-xl space-y-5">
+            <img
+              src="/logo.jpg"
+              alt={scanData.restaurant.name}
+              className="w-24 h-24 rounded-2xl object-cover mx-auto border border-outline/20 shadow-sm"
+            />
+            <div className="space-y-2">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary-fixed text-on-primary-fixed">
+                Table {scanData.table.number}
+              </span>
+              <h2 className="text-2xl font-bold text-on-surface tracking-tight">
+                Welcome to {scanData.restaurant.name}
+              </h2>
+              <p className="text-sm text-on-surface-variant">
+                Please select your order
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={dismissWelcome}
+              className="w-full py-3 px-5 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-95 transition-opacity cursor-pointer"
+            >
+              View Menu →
+            </button>
+          </div>
+        </div>
+      )}
+
       <CustomerHeader
         slug={slug}
         qrToken={qrToken}
