@@ -65,7 +65,7 @@ export function CustomerCheckInView({ initialSlug }: CustomerCheckInViewProps) {
       setError(
         err instanceof ApiError
           ? err.message
-          : 'Unable to reach the restaurant server. Make sure the backend is running on port 3000.',
+          : 'Unable to reach the restaurant server. Please wait a few seconds and try again.',
       );
       setSubmitting(false);
     }
