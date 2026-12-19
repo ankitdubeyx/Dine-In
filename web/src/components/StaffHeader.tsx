@@ -103,16 +103,6 @@ export function StaffHeader({
                 Menu &amp; Prices
               </Link>
               <Link
-                href="/admin/tables"
-                className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                  activeRoute === 'admin-tables'
-                    ? 'bg-primary-fixed text-on-primary-fixed'
-                    : 'text-on-surface-variant hover:bg-surface-container'
-                }`}
-              >
-                QR Sheets
-              </Link>
-              <Link
                 href="/admin/reports"
                 className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   activeRoute === 'admin-reports'
