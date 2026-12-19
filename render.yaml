@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: mogal-mangalam-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mogal-mangalam-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: mogal-mangalam-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://dine-in-ankit-2523.vercel.app
+      - key: QR_BASE_URL
+        value: https://dine-in-ankit-2523.vercel.app
+      - key: WHATSAPP_PROVIDER
+        value: mock
+
+  - type: keyvalue
+    name: mogal-mangalam-redis
+    region: singapore
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: mogal-mangalam-db
+    region: singapore
+    plan: free
+    databaseName: dinein
+    user: dinein
