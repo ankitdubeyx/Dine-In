@@ -2,6 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  OrderAlertToast,
+  type OrderPopupAlert,
+} from '@/components/OrderAlertToast';
 import { StaffHeader } from '@/components/StaffHeader';
 import { OrderStatusBadge } from '@/components/StatusBadge';
 import { API_BASE_URL, ApiError, apiFetch } from '@/lib/api';
@@ -66,6 +70,17 @@ export default function StaffTablesGridPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [orderAlerts, setOrderAlerts] = useState<OrderPopupAlert[]>([]);
+
+  const pushOrderAlert = useCallback((alert: OrderPopupAlert) => {
+    setOrderAlerts((prev) => {
+      if (prev.some((a) => a.id === alert.id)) return prev;
+      return [alert, ...prev];
+    });
+    window.setTimeout(() => {
+      setOrderAlerts((prev) => prev.filter((a) => a.id !== alert.id));
+    }, 10000);
+  }, []);
 
   // Move / Merge modals
   const [moveFromTable, setMoveFromTable] = useState<TableRecord | null>(null);
@@ -128,6 +143,30 @@ export default function StaffTablesGridPage() {
       `${API_BASE_URL}/realtime/staff/events?accessToken=${encodeURIComponent(auth.accessToken)}`,
     );
 
+    const onOrderPlaced = (ev: Event) => {
+      try {
+        const parsed = JSON.parse((ev as MessageEvent).data) as {
+          alertSound?: boolean;
+          orderId?: string;
+          tableNumber?: string | null;
+          roundNumber?: number;
+          placedBy?: string;
+        };
+        if (parsed.alertSound && soundRef.current) {
+          playOrderAlertChime();
+        }
+        pushOrderAlert({
+          id: parsed.orderId ?? `${Date.now()}-${Math.random()}`,
+          tableNumber: parsed.tableNumber,
+          roundNumber: parsed.roundNumber,
+          placedBy: parsed.placedBy,
+        });
+      } catch {
+        // Ignore parse error
+      }
+      void loadTables();
+    };
+
     const onAlert = (ev: Event) => {
       try {
         const parsed = JSON.parse((ev as MessageEvent).data) as {
@@ -142,7 +181,7 @@ export default function StaffTablesGridPage() {
       void loadTables();
     };
 
-    es.addEventListener('order.placed', onAlert);
+    es.addEventListener('order.placed', onOrderPlaced);
     es.addEventListener('bill.updated', onAlert);
     es.addEventListener('table.status_changed', () => void loadTables());
     es.addEventListener('session.updated', () => void loadTables());
@@ -152,7 +191,7 @@ export default function StaffTablesGridPage() {
       es.close();
       window.clearInterval(timer);
     };
-  }, [router, loadTables]);
+  }, [router, loadTables, pushOrderAlert]);
 
   const loadSessionDrawer = async (table: TableRecord) => {
     if (!table.currentSessionId) return;
@@ -372,6 +411,12 @@ export default function StaffTablesGridPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <OrderAlertToast
+        alerts={orderAlerts}
+        onDismiss={(id) =>
+          setOrderAlerts((prev) => prev.filter((a) => a.id !== id))
+        }
+      />
       <StaffHeader
         activeRoute="tables"
         staff={staff}

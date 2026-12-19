@@ -2,6 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  OrderAlertToast,
+  type OrderPopupAlert,
+} from '@/components/OrderAlertToast';
 import { StaffHeader } from '@/components/StaffHeader';
 import { OrderStatusBadge } from '@/components/StatusBadge';
 import { VegBadge } from '@/components/VegBadge';
@@ -43,6 +47,17 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
 
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [acceptingOrders, setAcceptingOrders] = useState<boolean>(true);
+  const [orderAlerts, setOrderAlerts] = useState<OrderPopupAlert[]>([]);
+
+  const pushOrderAlert = useCallback((alert: OrderPopupAlert) => {
+    setOrderAlerts((prev) => {
+      if (prev.some((a) => a.id === alert.id)) return prev;
+      return [alert, ...prev];
+    });
+    window.setTimeout(() => {
+      setOrderAlerts((prev) => prev.filter((a) => a.id !== alert.id));
+    }, 10000);
+  }, []);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const soundRef = useRef<boolean>(true);
   soundRef.current = soundEnabled;
@@ -109,10 +124,20 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
       try {
         const parsed = JSON.parse((ev as MessageEvent).data) as {
           alertSound?: boolean;
+          orderId?: string;
+          tableNumber?: string | null;
+          roundNumber?: number;
+          placedBy?: string;
         };
         if (parsed.alertSound && soundRef.current) {
           playOrderAlertChime();
         }
+        pushOrderAlert({
+          id: parsed.orderId ?? `${Date.now()}-${Math.random()}`,
+          tableNumber: parsed.tableNumber,
+          roundNumber: parsed.roundNumber,
+          placedBy: parsed.placedBy,
+        });
       } catch {
         // Ignore parse error
       }
@@ -129,7 +154,7 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
       es.close();
       window.clearInterval(timer);
     };
-  }, [isKitchenMode, router, loadData]);
+  }, [isKitchenMode, router, loadData, pushOrderAlert]);
 
   const handleKitchenLogout = async () => {
     const auth = getStaffAuth();
@@ -730,6 +755,13 @@ export function OrdersBoard({ mode }: OrdersBoardProps) {
           </div>
         </div>
       )}
+
+      <OrderAlertToast
+        alerts={orderAlerts}
+        onDismiss={(id) =>
+          setOrderAlerts((prev) => prev.filter((a) => a.id !== id))
+        }
+      />
     </div>
   );
 }
