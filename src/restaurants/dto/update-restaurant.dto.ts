@@ -152,7 +152,7 @@ export class UpdateRestaurantDto {
   @MaxLength(150)
   name?: string;
 
-  @ApiPropertyOptional({ example: '12 MG Road, Indiranagar, Bengaluru 560038' })
+  @ApiPropertyOptional({ example: 'Ormanjhi, Ranchi, Jharkhand 835219' })
   @IsOptional()
   @IsString()
   @MaxLength(500)

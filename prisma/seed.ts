@@ -24,7 +24,7 @@ async function main(): Promise<void> {
     create: {
       name: 'Mogal Mangalam',
       slug: 'mogal-mangalam',
-      address: '12 MG Road, Indiranagar, Bengaluru, Karnataka 560038',
+      address: 'Ormanjhi, Ranchi, Jharkhand 835219',
       gstin: '29ABCDE1234F1Z5',
       fssaiNumber: '11223344556677',
       phone: '+919876543210',
